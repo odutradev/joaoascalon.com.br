@@ -1,6 +1,6 @@
 # AsCaixa
 
-A financial management system for cash flow control with income and expense transactions.
+A financial management system designed for Scout Groups to control cash flow with income and expense transactions.
 
 
 ## 🚀 Features
