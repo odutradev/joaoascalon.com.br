@@ -51,7 +51,7 @@ const ParticipantsSection = () => {
     return participantRows.filter(
       (row) =>
         (filter === "all" || row.status === filter) &&
-        (!term || normalizeSearch(row.name).includes(term) || row.member?.data.scoutRegistration.includes(term))
+        (!term || normalizeSearch(row.name).includes(term) || !!row.member?.data.scoutRegistration?.includes(term))
     );
   }, [participantRows, filter, search]);
 
@@ -152,7 +152,7 @@ const ParticipantsSection = () => {
                   <Typography fontWeight={600} noWrap color={row.member ? "text.primary" : "text.disabled"}>
                     {row.name}
                   </Typography>
-                  {row.member && (
+                  {row.member?.data.scoutRegistration && (
                     <Typography variant="body2" color="text.secondary">
                       Registro {row.member.data.scoutRegistration}
                     </Typography>

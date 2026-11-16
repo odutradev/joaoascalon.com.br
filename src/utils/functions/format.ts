@@ -16,7 +16,8 @@ export const todayInputValue = (): string => {
   return `${now.getFullYear()}-${month}-${day}`;
 };
 
-export const getAge = (birthDate: string): number | null => {
+export const getAge = (birthDate?: string): number | null => {
+  if (!birthDate) return null;
   const [year, month, day] = birthDate.split("-").map(Number);
   if (!year || !month || !day) return null;
   const now = new Date();

@@ -21,8 +21,8 @@ const csvHeader = ["Nome", "CPF", "Data de nascimento", "Registro escoteiro", "S
 
 const toCsvRow = (row: ParticipantRow): string[] => [
   row.name,
-  row.member ? formatCpf(row.member.data.cpf) : "",
-  row.member ? formatDate(row.member.data.birthDate) : "",
+  row.member?.data.cpf ? formatCpf(row.member.data.cpf) : "",
+  row.member?.data.birthDate ? formatDate(row.member.data.birthDate) : "",
   row.member?.data.scoutRegistration ?? "",
   participantStatusLabels[row.status]
 ];

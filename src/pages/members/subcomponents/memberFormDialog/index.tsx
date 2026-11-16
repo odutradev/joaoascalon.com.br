@@ -22,7 +22,16 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberForm
   useEffect(() => {
     if (!open) return;
     setErrors({});
-    setForm(initialValues ? { ...initialValues, cpf: formatCpf(initialValues.cpf) } : emptyForm);
+    setForm(
+      initialValues
+        ? {
+            name: initialValues.name,
+            cpf: formatCpf(initialValues.cpf ?? ""),
+            birthDate: initialValues.birthDate ?? "",
+            scoutRegistration: initialValues.scoutRegistration ?? ""
+          }
+        : emptyForm
+    );
   }, [open, initialValues]);
 
   const updateField = (field: keyof MemberFormState, value: string) => {
@@ -67,7 +76,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberForm
             autoFocus
           />
           <TextField
-            label="CPF"
+            label="CPF (opcional)"
             value={form.cpf}
             onChange={handleChange("cpf")}
             error={!!errors.cpf}
@@ -77,7 +86,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberForm
             fullWidth
           />
           <TextField
-            label="Data de nascimento"
+            label="Data de nascimento (opcional)"
             type="date"
             value={form.birthDate}
             onChange={handleChange("birthDate")}
@@ -87,7 +96,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberForm
             fullWidth
           />
           <TextField
-            label="Registro escoteiro"
+            label="Registro escoteiro (opcional)"
             value={form.scoutRegistration}
             onChange={handleChange("scoutRegistration")}
             error={!!errors.scoutRegistration}

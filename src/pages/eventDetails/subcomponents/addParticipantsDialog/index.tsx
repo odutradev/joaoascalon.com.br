@@ -12,7 +12,7 @@ const filterMembers = (options: MemberRecord[], { inputValue }: { inputValue: st
   const term = normalizeSearch(inputValue);
   if (!term) return options;
   return options.filter(
-    ({ data }) => normalizeSearch(data.name).includes(term) || data.scoutRegistration.includes(term)
+    ({ data }) => normalizeSearch(data.name).includes(term) || !!data.scoutRegistration?.includes(term)
   );
 };
 
@@ -63,7 +63,8 @@ const AddParticipantsDialog = ({ open, onClose }: AddParticipantsDialogProps) =>
               isOptionEqualToValue={(option, value) => option._id === value._id}
               renderOption={({ key, ...props }, member) => (
                 <li key={key} {...props}>
-                  {member.data.name} · {member.data.scoutRegistration}
+                  {member.data.name}
+                  {member.data.scoutRegistration && ` · ${member.data.scoutRegistration}`}
                 </li>
               )}
               renderInput={(params) => <TextField {...params} label="Buscar por nome ou registro" autoFocus />}

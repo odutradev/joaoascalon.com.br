@@ -46,7 +46,7 @@ const useMembersPage = (): UseMembersPage => {
     const digits = term.replace(/\D/g, "");
     return members.filter(({ data }) =>
       normalizeSearch(data.name).includes(term) ||
-      (digits.length > 0 && (data.scoutRegistration.includes(digits) || data.cpf.includes(digits)))
+      (digits.length > 0 && (!!data.scoutRegistration?.includes(digits) || !!data.cpf?.includes(digits)))
     );
   }, [members, search]);
 
@@ -71,7 +71,8 @@ const useMembersPage = (): UseMembersPage => {
     members.find(
       (member) =>
         member._id !== editingMember?._id &&
-        (member.data.cpf === data.cpf || member.data.scoutRegistration === data.scoutRegistration)
+        ((!!data.cpf && member.data.cpf === data.cpf) ||
+          (!!data.scoutRegistration && member.data.scoutRegistration === data.scoutRegistration))
     );
 
   const handleSubmit = async (data: MemberFormData) => {

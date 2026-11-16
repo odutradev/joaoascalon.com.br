@@ -71,7 +71,9 @@ const MembersPage = () => {
       ) : (
         <MemberList>
           {filteredMembers.map((member) => {
-            const age = getAge(member.data.birthDate);
+            const { scoutRegistration, cpf, birthDate } = member.data;
+            const age = getAge(birthDate);
+            const hasDetails = !!(scoutRegistration || cpf || birthDate);
             return (
               <MemberRow key={member._id}>
                 <MemberInfo>
@@ -79,12 +81,15 @@ const MembersPage = () => {
                     {member.data.name}
                   </Typography>
                   <MemberDetails>
-                    <span>Registro {member.data.scoutRegistration}</span>
-                    <span>CPF {formatCpf(member.data.cpf)}</span>
-                    <span>
-                      {formatDate(member.data.birthDate)}
-                      {age !== null && ` (${age} anos)`}
-                    </span>
+                    {scoutRegistration && <span>Registro {scoutRegistration}</span>}
+                    {cpf && <span>CPF {formatCpf(cpf)}</span>}
+                    {birthDate && (
+                      <span>
+                        {formatDate(birthDate)}
+                        {age !== null && ` (${age} anos)`}
+                      </span>
+                    )}
+                    {!hasDetails && <span>Sem dados complementares</span>}
                   </MemberDetails>
                 </MemberInfo>
                 {canEdit && (
