@@ -31,3 +31,11 @@ export interface PaginationOptions {
     page?: number;
 };
   
+export interface KvRecord<T> {
+    _id: string;
+    projectID: string;
+    collection: string;
+    data: T;
+    createdAt: string;
+    lastUpdate: string;
+};
