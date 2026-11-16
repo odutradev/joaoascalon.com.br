@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Typography, Button, Box } from '@mui/material';
-import { AccountBalance, Logout, Visibility, Edit, Storage } from '@mui/icons-material';
+import { AccountBalance, Logout, Visibility, Edit, Storage, EventNote, Groups } from '@mui/icons-material';
 
 import useAuthStore from '@stores/auth';
 import { Container, Card, ButtonContainer, RoleBadge } from './styles';
@@ -12,6 +12,14 @@ const Home = () => {
 
   const handleNavigateCashManagement = () => {
     navigate('/cash-management');
+  };
+
+  const handleNavigateEvents = () => {
+    navigate('/events');
+  };
+
+  const handleNavigateMembers = () => {
+    navigate('/members');
   };
 
   const handleNavigateDataManagement = () => {
@@ -60,6 +68,26 @@ const Home = () => {
             fullWidth
           >
             Acessar Caixa
+          </Button>
+
+          <Button
+            variant="contained"
+            size="large"
+            startIcon={<EventNote />}
+            onClick={handleNavigateEvents}
+            fullWidth
+          >
+            Caixa de Eventos
+          </Button>
+
+          <Button
+            variant="outlined"
+            size="large"
+            startIcon={<Groups />}
+            onClick={handleNavigateMembers}
+            fullWidth
+          >
+            Participantes
           </Button>
 
           {isAdmin() && (

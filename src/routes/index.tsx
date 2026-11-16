@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Suspense } from 'react';
 
 import ReloadHandler from '@routes/components/reloadHandler';
 import useAuthStore from '@stores/auth';
 import routesPaths from '@routes/routes';
+import Loading from '@components/loading';
 
 const Router = () => {
   const { auth } = useAuthStore();
@@ -10,6 +12,7 @@ const Router = () => {
   return (
     <BrowserRouter>
       <ReloadHandler />
+      <Suspense fallback={<Loading message="Carregando" />}>
       <Routes>
         {routesPaths.map(({ path, privateRoute, routes }) =>
           routes.map(([itemPath, element]) => {
@@ -22,6 +25,7 @@ const Router = () => {
           )})
         )}
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

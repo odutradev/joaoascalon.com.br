@@ -340,7 +340,9 @@ const DataManagement = ({}: DataManagementProps) => {
 
   const collections = [
     { value: 'transaction-entries', label: 'Entradas' },
-    { value: 'transaction-exits', label: 'Saídas' }
+    { value: 'transaction-exits', label: 'Saídas' },
+    { value: 'members', label: 'Participantes' },
+    { value: 'events', label: 'Eventos' }
   ];
 
   if (loading && !stats) {
