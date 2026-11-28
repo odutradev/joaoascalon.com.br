@@ -1,21 +1,16 @@
-export interface ProjectExportData {
-    [collection: string]: any[];
+export type ExportFormat = "json" | "csv";
+
+export interface CollectionInfo {
+  name: string;
+  label: string;
+  count: number;
 }
 
-export interface ProjectStats {
-    totalTransactions: number;
-    totalEntries: number;
-    totalExits: number;
-    collectionsCount: number;
-}
+// Backup do projeto: coleção -> lista de documentos exportados
+export type ProjectBackup = Record<string, unknown[]>;
 
 export interface ImportResult {
-    imported: boolean;
-    totalCount: number;
-    collections: Record<string, number>;
-}
-
-export interface DeleteResult {
-    deleted: boolean;
-    deletedCount: number;
+  imported: boolean;
+  totalCount: number;
+  collections: Record<string, number>;
 }

@@ -1,55 +1,16 @@
-import { manageActionError } from "@utils/functions/action";
-import api from "@utils/functions/api";
+import { createDocument, deleteDocument, getDocument, listDocuments, replaceDocument } from "@actions/kv";
 
-import type { EventRecord, ScoutEvent } from "@utils/types/models/event";
-import type { TypeOrError, DeletedOrError, PaginationResponse } from "@utils/types/action";
+import type { ScoutEvent } from "@utils/types/models/event";
 
 const collection = "events";
 
-export const getAllEvents = async (): TypeOrError<EventRecord[]> => {
-  try {
-    const response = await api.get<PaginationResponse<EventRecord>>(`/kv/${collection}/get-all`, {
-      params: { pagination: false }
-    });
-    return response.data.data;
-  } catch (error) {
-    return manageActionError(error);
-  }
-};
+export const getAllEvents = () => listDocuments<ScoutEvent>(collection);
 
-export const getEventById = async (id: string): TypeOrError<EventRecord> => {
-  try {
-    const response = await api.get<EventRecord>(`/kv/${collection}/get/${id}`);
-    return response.data;
-  } catch (error) {
-    return manageActionError(error);
-  }
-};
+export const getEventById = (id: string) => getDocument<ScoutEvent>(collection, id);
 
-export const createEvent = async (data: ScoutEvent): TypeOrError<EventRecord> => {
-  try {
-    const response = await api.post<EventRecord>(`/kv/${collection}/create`, { data });
-    return response.data;
-  } catch (error) {
-    return manageActionError(error);
-  }
-};
+export const createEvent = (data: ScoutEvent) => createDocument(collection, data);
 
 // Sempre envia o evento completo: participantes e caixa ficam embutidos no documento
-export const updateEvent = async (id: string, data: ScoutEvent): TypeOrError<EventRecord> => {
-  try {
-    const response = await api.patch<EventRecord>(`/kv/${collection}/update/${id}`, { data });
-    return response.data;
-  } catch (error) {
-    return manageActionError(error);
-  }
-};
+export const updateEvent = (id: string, data: ScoutEvent) => replaceDocument(collection, id, data);
 
-export const deleteEvent = async (id: string): DeletedOrError => {
-  try {
-    const response = await api.delete(`/kv/${collection}/delete/${id}`);
-    return response.data;
-  } catch (error) {
-    return manageActionError(error);
-  }
-};
+export const deleteEvent = (id: string) => deleteDocument(collection, id);

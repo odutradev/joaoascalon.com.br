@@ -1,26 +1,14 @@
-import axios, { AxiosInstance } from 'axios';
+import axios from "axios";
 
-import defaultConfig from '@assets/config/default';
+import defaultConfig from "@assets/config/default";
 
-const api: AxiosInstance = axios.create({
-  baseURL: defaultConfig.baseURL, 
+// Cliente do KV do PocketRun: o token da aplicação vai como Bearer em toda chamada
+const api = axios.create({
+  baseURL: defaultConfig.baseURL,
   headers: {
-    'controlAccess': import.meta.env.VITE_CONTROL_ACCESS,
-    'Content-Type': 'application/json',
-  },
-});
-
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers['authorization'] = token;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
+    Authorization: `Bearer ${import.meta.env.VITE_CONTROL_ACCESS}`,
+    "Content-Type": "application/json"
   }
-);
+});
 
 export default api;

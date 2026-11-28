@@ -7,6 +7,7 @@ interface ImportMetaEnv {
     readonly VITE_PIN_NORMAL: string;
     readonly VITE_PIN_ADMIN: string;
     readonly VITE_PIN_TITLE: string;
+    readonly VITE_TITLE?: string;
 }
   
 interface ImportMeta {

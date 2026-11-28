@@ -11,7 +11,7 @@ const production = import.meta.env.VITE_PRODUCTION == 'true';
 const title = import.meta.env.VITE_TITLE || 'Scout Treasury';
 const baseURL = import.meta.env.VITE_BASEURL;
 
-let defaultConfig: DefaultConfig = production ? {
+const defaultConfig: DefaultConfig = production ? {
     version: packageJson.version,
     mode: 'production',
     baseURL,
