@@ -1,28 +1,13 @@
-import { CircularProgress, Typography } from '@mui/material';
-import { useState, useEffect } from 'react';
+import { CircularProgress } from "@mui/material";
 
-import { Container } from './styles';
+import { Container } from "./styles";
 
-import type { LoadingProps } from './types';
+import type { LoadingProps } from "./types";
 
-const Loading = ({ showSpinner = true,  message = 'Carregando' }: LoadingProps) => {
-  const [dots, setDots] = useState('');
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setDots(prev => (prev.length < 3 ? prev + '.' : ''));
-    }, 500);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <Container>
-      {showSpinner && <CircularProgress />}
-      <Typography variant="h6" sx={{ mt: 2 }}>
-        {message}{dots}
-      </Typography>
-    </Container>
-  );
-};
+const Loading = ({ fullScreen = false }: LoadingProps) => (
+  <Container $fullScreen={fullScreen} role="status" aria-label="Carregando">
+    <CircularProgress size={28} thickness={5} />
+  </Container>
+);
 
 export default Loading;

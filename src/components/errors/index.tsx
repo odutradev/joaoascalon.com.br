@@ -1,45 +1,35 @@
-import CancelPresentationIcon from '@mui/icons-material/CancelPresentation';
-import { Button, Typography, Box } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { Button, Typography } from "@mui/material";
+import { ErrorOutline } from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
 
-import { Container, float, floatingIcons} from './styles';
+import { Actions, Container, IconCircle } from "./styles";
 
-import type { ErrorProps } from './types';
+import type { ErrorProps } from "./types";
 
-const Errors = ({ message = 'Algo deu errado', title = 'Oops!' }: ErrorProps) => {
-  const handleToHome = () => navigate('/');
+const Errors = ({ title = "Algo deu errado", message = "Não foi possível carregar esta página.", onRetry }: ErrorProps) => {
   const navigate = useNavigate();
 
-  return (
-    <Container>
-      {floatingIcons.map((icon, idx) => (
-        <Box
-          key={idx}
-          sx={{
-            position: 'absolute',
-            top: icon.top,
-            right: icon.right,
-            bottom: icon.bottom,
-            left: icon.left,
-            opacity: 0.1,
-            fontSize: icon.size,
-            zIndex: 0,
-            animation: `${float} 3.5s ease-in-out ${icon.delay} infinite`,
-          }}
-        >
-          <CancelPresentationIcon fontSize="inherit" />
-        </Box>
-      ))}
+  const handleRetry = () => (onRetry ? onRetry() : window.location.reload());
 
-      <Typography variant="h1" sx={{ mt: 2, fontWeight: 900, position: 'relative', zIndex: 1 }}>
+  return (
+    <Container role="alert">
+      <IconCircle>
+        <ErrorOutline />
+      </IconCircle>
+      <Typography variant="h5" component="h1">
         {title}
       </Typography>
-      <Typography variant="h6" sx={{ mb: 5, position: 'relative', zIndex: 1 }}>
+      <Typography color="text.secondary" maxWidth={420}>
         {message}
       </Typography>
-      <Button variant="contained" color="primary" onClick={handleToHome} sx={{ position: 'relative', zIndex: 1 }}>
-        Voltar para a Página Inicial
-      </Button>
+      <Actions>
+        <Button variant="outlined" onClick={() => navigate("/home")}>
+          Ir para o início
+        </Button>
+        <Button variant="contained" onClick={handleRetry}>
+          Tentar de novo
+        </Button>
+      </Actions>
     </Container>
   );
 };

@@ -1,22 +1,18 @@
-import * as yup from 'yup';
+import { z } from "zod";
 
-export const transactionSchema = yup.object({
-  type: yup.string().oneOf(['entry', 'exit'], 'Tipo de transação inválido').required('Tipo é obrigatório'),
-  title: yup
-    .string()
-    .required('Título é obrigatório')
-    .min(3, 'Título deve ter pelo menos 3 caracteres')
-    .max(100, 'Título deve ter no máximo 100 caracteres'),
-  description: yup
-    .string()
-    .max(500, 'Descrição deve ter no máximo 500 caracteres'),
-  amount: yup
-    .number()
-    .required('Valor é obrigatório')
-    .positive('Valor deve ser positivo')
-    .max(1000000, 'Valor não pode exceder R$ 1.000.000,00'),
-  category: yup.string().required('Categoria é obrigatória'),
-  completed: yup.boolean().required(),
-  dueDate: yup.date().nullable(),
-  confirmationDate: yup.date().nullable()
+export const transactionSchema = z.object({
+  type: z.enum(["entry", "exit"]),
+  title: z.string().trim().min(2, "Descreva a movimentação").max(100, "Máximo de 100 caracteres"),
+  amount: z.coerce
+    .number({ invalid_type_error: "Informe o valor" })
+    .positive("Informe um valor maior que zero")
+    .max(1000000, "Valor muito alto"),
+  category: z.enum(["mensalidades", "arrecadacao", "doacoes", "eventos", "vendas", "equipamentos", "transporte", "manutencao", "materiais"]),
+  date: z.string().min(1, "Informe a data"),
+  completed: z.boolean(),
+  dueDate: z.string(),
+  description: z.string().trim().max(500, "Máximo de 500 caracteres")
 });
+
+export type TransactionFormInput = z.input<typeof transactionSchema>;
+export type TransactionFormData = z.output<typeof transactionSchema>;

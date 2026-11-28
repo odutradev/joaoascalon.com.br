@@ -1,12 +1,9 @@
-import styled from "styled-components";
+import { styled } from "@mui/material/styles";
 
-export const Container = styled.div`
-  justify-content: center;
-  flex-direction: column;
-  align-items: center;
-  min-height: 90vh;
+export const Container = styled("div", { shouldForwardProp: (prop) => prop !== "$fullScreen" })<{ $fullScreen: boolean }>`
   display: flex;
-  height: 100%;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  flex: 1;
+  min-height: ${({ $fullScreen }) => ($fullScreen ? "100dvh" : "40vh")};
 `;

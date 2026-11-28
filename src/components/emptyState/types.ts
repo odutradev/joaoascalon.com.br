@@ -1,8 +1,9 @@
-import type { SvgIconComponent } from '@mui/icons-material';
+import type { SvgIconComponent } from "@mui/icons-material";
+import type { ReactNode } from "react";
 
 export interface EmptyStateProps {
   icon?: SvgIconComponent;
-  title?: string;
+  title: string;
   description?: string;
-  iconSize?: number;
+  action?: ReactNode;
 }

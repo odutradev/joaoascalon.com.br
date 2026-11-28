@@ -27,3 +27,51 @@ export const getAge = (birthDate?: string): number | null => {
 
 export const normalizeSearch = (value: string): string =>
   value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+const monthNames = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+];
+
+export const formatMonth = (date: Date): string => `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+// ISO -> "yyyy-mm-dd" no fuso local, para inputs de data
+export const toDateInputValue = (iso?: string): string => {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+// "yyyy-mm-dd" -> ISO ao meio-dia local, para a data não virar o dia anterior em outro fuso
+export const fromDateInputValue = (value: string): string => {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day, 12).toISOString();
+};
+
+export const isSameMonth = (iso: string, month: Date): boolean => {
+  const date = new Date(iso);
+  return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+};
+
+// Rótulo do dia para agrupar listas: "Hoje", "Ontem" ou "12 de novembro"
+export const formatDayLabel = (iso: string): string => {
+  const date = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (toDateInputValue(iso) === toDateInputValue(today.toISOString())) return "Hoje";
+  if (toDateInputValue(iso) === toDateInputValue(yesterday.toISOString())) return "Ontem";
+  const label = `${date.getDate()} de ${monthNames[date.getMonth()].toLowerCase()}`;
+  return date.getFullYear() === today.getFullYear() ? label : `${label} de ${date.getFullYear()}`;
+};
+
+export const getInitials = (name: string): string =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");

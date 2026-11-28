@@ -1,71 +1,38 @@
-import { styled } from '@mui/material/styles';
-import { Box, TextField } from '@mui/material';
+import { alpha, styled } from "@mui/material/styles";
 
-export const Container = styled(Box)`
+export const Container = styled("div")`
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing(1)};
   width: 100%;
-  justify-content: center;
 
-  @media (max-width: 600px) {
-    gap: 0.5rem;
+  ${({ theme }) => theme.breakpoints.up("sm")} {
+    gap: ${({ theme }) => theme.spacing(1.5)};
   }
 `;
 
-export const Input = styled(TextField)<{ error?: boolean }>`
-  width: 60px;
+export const Digit = styled("input", { shouldForwardProp: (prop) => !String(prop).startsWith("$") })<{
+  $hasError: boolean;
+  $isFilled: boolean;
+}>`
+  width: 52px;
+  height: 60px;
+  border-radius: 14px;
+  border: 1.5px solid
+    ${({ theme, $hasError, $isFilled }) =>
+      $hasError ? theme.palette.error.main : $isFilled ? theme.palette.primary.main : theme.palette.divider};
+  background: ${({ theme }) => theme.palette.background.paper};
+  color: ${({ theme }) => theme.palette.text.primary};
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  caret-color: ${({ theme }) => theme.palette.primary.main};
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 
-  & .MuiInputBase-root {
-    height: 60px;
+  &:focus {
+    border-color: ${({ theme }) => theme.palette.primary.main};
+    box-shadow: 0 0 0 4px ${({ theme }) => alpha(theme.palette.primary.main, 0.15)};
   }
-
-  & input {
-    text-align: center;
-    font-size: 1.5rem;
-    font-weight: 600;
-    padding: 0;
-    caret-color: ${({ theme }) => theme.palette.primary.main};
-  }
-
-  & .MuiOutlinedInput-root {
-    border-radius: 12px;
-    transition: all 0.2s;
-
-    &:hover fieldset {
-      border-color: ${({ theme }) => theme.palette.primary.main};
-    }
-
-    &.Mui-focused fieldset {
-      border-width: 2px;
-      border-color: ${({ theme }) => theme.palette.primary.main};
-    }
-
-    ${({ error, theme }) =>
-      error &&
-      `
-      fieldset {
-        border-color: ${theme.palette.error.main} !important;
-      }
-    `}
-  }
-
-  @media (max-width: 600px) {
-    width: 50px;
-
-    & .MuiInputBase-root {
-      height: 50px;
-    }
-
-    & input {
-      font-size: 1.25rem;
-    }
-  }
-`;
-
-export const ToggleButton = styled(Box)`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 0.5rem;
 `;

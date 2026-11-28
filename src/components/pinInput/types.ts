@@ -1,5 +1,7 @@
 export interface PinInputProps {
-    onComplete: (pin: string) => void;
-    error?: boolean;
-    disabled?: boolean;
+  length?: number;
+  onComplete: (pin: string) => void;
+  onChange?: () => void;
+  error?: boolean;
+  disabled?: boolean;
 }

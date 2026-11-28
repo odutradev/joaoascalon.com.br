@@ -18,7 +18,7 @@ const emptyForm = (): EventFormState => ({
   goal: ""
 });
 
-const EventFormDialog = ({ open, initialValues, onClose, onSubmit }: EventFormDialogProps) => {
+const EventFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: EventFormDialogProps) => {
   const [form, setForm] = useState<EventFormState>(emptyForm);
   const [errors, setErrors] = useState<FieldErrors<EventFormState>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -124,7 +124,12 @@ const EventFormDialog = ({ open, initialValues, onClose, onSubmit }: EventFormDi
         </FieldsGrid>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={isSubmitting}>
+        {onDelete && (
+          <Button color="error" onClick={onDelete} disabled={isSubmitting} sx={{ mr: "auto" }}>
+            Excluir evento
+          </Button>
+        )}
+        <Button color="inherit" onClick={onClose} disabled={isSubmitting}>
           Cancelar
         </Button>
         <Button onClick={handleSubmit} variant="contained" disabled={isSubmitting}>

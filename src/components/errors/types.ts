@@ -1,4 +1,5 @@
 export interface ErrorProps {
-    message?: String;
-    title?: String;
-};
+  title?: string;
+  message?: string;
+  onRetry?: () => void;
+}

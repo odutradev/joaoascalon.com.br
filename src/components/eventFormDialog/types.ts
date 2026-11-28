@@ -6,6 +6,7 @@ export interface EventFormDialogProps {
   initialValues?: ScoutEvent;
   onClose: () => void;
   onSubmit: (data: EventFormData) => Promise<void>;
+  onDelete?: () => void;
 }
 
 export interface EventFormState {

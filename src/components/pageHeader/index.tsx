@@ -1,34 +1,40 @@
 import { Button, Typography } from "@mui/material";
-import { ArrowBack } from "@mui/icons-material";
+import { ArrowBackIosNew } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
-import { Actions, Container, TitleContainer } from "./styles";
+import { Actions, Container, TitleRow } from "./styles";
 
 import type { PageHeaderProps } from "./types";
 
-const PageHeader = ({ title, subtitle, backTo = "/home", actions }: PageHeaderProps) => {
+const PageHeader = ({ title, subtitle, backTo, backLabel = "Voltar", actions }: PageHeaderProps) => {
   const navigate = useNavigate();
-
-  const handleBack = () => navigate(backTo);
 
   return (
     <Container>
-      <Button variant="text" startIcon={<ArrowBack />} onClick={handleBack} sx={{ alignSelf: "flex-start" }}>
-        Voltar
-      </Button>
-      <TitleContainer>
+      {backTo && (
+        <Button
+          size="small"
+          color="inherit"
+          startIcon={<ArrowBackIosNew sx={{ fontSize: "0.75rem !important" }} />}
+          onClick={() => navigate(backTo)}
+          sx={{ alignSelf: "flex-start", ml: -1.5, color: "text.secondary" }}
+        >
+          {backLabel}
+        </Button>
+      )}
+      <TitleRow>
         <div>
-          <Typography variant="h5" component="h1" fontWeight={700}>
+          <Typography variant="h4" component="h1">
             {title}
           </Typography>
           {subtitle && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography color="text.secondary" mt={0.5}>
               {subtitle}
             </Typography>
           )}
         </div>
         {actions && <Actions>{actions}</Actions>}
-      </TitleContainer>
+      </TitleRow>
     </Container>
   );
 };
