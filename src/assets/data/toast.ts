@@ -1,15 +1,16 @@
-import { Bounce, ToastContainerProps, ToastPosition } from "react-toastify";
+import { Slide } from "react-toastify";
+
+import type { ToastContainerProps } from "react-toastify";
 
 export const toastContainerConfig: ToastContainerProps = {
-    position: "top-right" as ToastPosition,
-    hideProgressBar: false,
-    pauseOnFocusLoss: true,
-    transition: Bounce,
-    pauseOnHover: true,
-    closeOnClick: false,
-    newestOnTop: false,
-    autoClose: 5000,
-    draggable: true,
-    theme: "dark",
-    rtl: false,
+  position: "top-center",
+  hideProgressBar: true,
+  pauseOnFocusLoss: false,
+  transition: Slide,
+  pauseOnHover: true,
+  closeOnClick: true,
+  newestOnTop: true,
+  autoClose: 2500,
+  draggable: true,
+  limit: 3
 };

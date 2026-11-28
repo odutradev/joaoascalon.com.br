@@ -1,48 +1,154 @@
-import { createTheme } from '@mui/material/styles';
+import { alpha, createTheme } from "@mui/material/styles";
 
-import type { ThemeOptions } from '@mui/material/styles';
+import type { PaletteMode, Theme } from "@mui/material/styles";
 
-export const darkThemeOptions: ThemeOptions = {
-  palette: {
-    mode: 'dark',
-    primary: { main: '#0499C8' },
-    secondary: { main: '#024FF0' },
-    background: { default: '#262626', paper: '#363636' }
+const fontFamily = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+const palettes = {
+  light: {
+    primary: "#2F6FEB",
+    background: "#F6F7F9",
+    paper: "#FFFFFF",
+    divider: "#E5E7EB",
+    text: "#111318",
+    textSecondary: "#5F6672",
+    success: "#14935B",
+    error: "#D93636",
+    warning: "#C57A00",
+    info: "#0E86A8"
   },
-  components: {
-    MuiCssBaseline: {
-      styleOverrides: {
-        body: { backgroundColor: '#262626' }
-      }
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: { backgroundColor: '#363636 !important' }
-      }
-    }
+  dark: {
+    primary: "#5B8DEF",
+    background: "#0E0F12",
+    paper: "#16181C",
+    divider: "#262931",
+    text: "#F2F3F5",
+    textSecondary: "#9AA1AD",
+    success: "#34C77B",
+    error: "#F06464",
+    warning: "#F0A936",
+    info: "#3BB7DA"
   }
 };
 
-export const lightThemeOptions: ThemeOptions = {
-  palette: {
-    mode: 'light',
-    primary: { main: '#0499C8' },
-    secondary: { main: '#024FF0' },
-    background: { default: '#fafafa', paper: '#ffffff' }
-  },
-  components: {
-    MuiCssBaseline: {
-      styleOverrides: {
-        body: { backgroundColor: '#fafafa' }
-      }
+export const createAppTheme = (mode: PaletteMode): Theme => {
+  const colors = palettes[mode];
+
+  return createTheme({
+    palette: {
+      mode,
+      primary: { main: colors.primary },
+      success: { main: colors.success },
+      error: { main: colors.error },
+      warning: { main: colors.warning },
+      info: { main: colors.info },
+      background: { default: colors.background, paper: colors.paper },
+      divider: colors.divider,
+      text: { primary: colors.text, secondary: colors.textSecondary }
     },
-    MuiPaper: {
-      styleOverrides: {
-        root: { backgroundColor: '#ffffff !important' }
+    shape: { borderRadius: 12 },
+    typography: {
+      fontFamily,
+      h4: { fontWeight: 700, fontSize: "1.625rem", letterSpacing: "-0.02em" },
+      h5: { fontWeight: 700, fontSize: "1.25rem", letterSpacing: "-0.01em" },
+      h6: { fontWeight: 600, fontSize: "1.0625rem" },
+      subtitle1: { fontWeight: 600 },
+      subtitle2: { fontWeight: 600, fontSize: "0.8125rem" },
+      body2: { fontSize: "0.875rem" },
+      caption: { fontSize: "0.75rem" },
+      button: { textTransform: "none", fontWeight: 600, letterSpacing: 0 },
+      overline: { fontWeight: 600, letterSpacing: "0.06em", fontSize: "0.6875rem" }
+    },
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: {
+            backgroundColor: colors.background,
+            WebkitFontSmoothing: "antialiased",
+            fontFeatureSettings: '"tnum" 1, "cv11" 1'
+          },
+          "*": { scrollbarWidth: "thin", scrollbarColor: `${colors.divider} transparent` },
+          ":focus-visible": { outline: `2px solid ${colors.primary}`, outlineOffset: 2 }
+        }
+      },
+      MuiPaper: {
+        defaultProps: { elevation: 0 },
+        styleOverrides: { root: { backgroundImage: "none" } }
+      },
+      MuiCard: {
+        defaultProps: { variant: "outlined" },
+        styleOverrides: { root: { borderColor: colors.divider } }
+      },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: { borderRadius: 10, paddingInline: 16, minHeight: 40 },
+          sizeSmall: { minHeight: 32, paddingInline: 12 },
+          sizeLarge: { minHeight: 48 },
+          outlined: { borderColor: colors.divider }
+        }
+      },
+      MuiIconButton: {
+        styleOverrides: { root: { borderRadius: 10 } }
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: 10,
+            backgroundColor: colors.paper,
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: colors.divider }
+          }
+        }
+      },
+      MuiDialog: {
+        styleOverrides: {
+          paper: { borderRadius: 16, margin: 16, width: "calc(100% - 32px)", border: `1px solid ${colors.divider}` }
+        }
+      },
+      MuiDialogTitle: {
+        styleOverrides: { root: { fontWeight: 700, fontSize: "1.125rem", padding: "20px 24px 8px" } }
+      },
+      MuiDialogActions: {
+        styleOverrides: { root: { padding: "12px 24px 20px", gap: 8 } }
+      },
+      MuiChip: {
+        styleOverrides: {
+          root: { fontWeight: 500, borderRadius: 8 },
+          outlined: { borderColor: colors.divider }
+        }
+      },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            textTransform: "none",
+            fontWeight: 600,
+            borderColor: colors.divider,
+            borderRadius: 10,
+            "&.Mui-selected": { borderColor: "transparent" }
+          }
+        }
+      },
+      MuiTab: {
+        styleOverrides: { root: { textTransform: "none", fontWeight: 600, minHeight: 44 } }
+      },
+      MuiTabs: {
+        styleOverrides: { root: { minHeight: 44 }, indicator: { height: 2, borderRadius: 2 } }
+      },
+      MuiLinearProgress: {
+        styleOverrides: {
+          root: { height: 8, borderRadius: 8, backgroundColor: alpha(colors.primary, 0.12) },
+          bar: { borderRadius: 8 }
+        }
+      },
+      MuiTooltip: {
+        styleOverrides: { tooltip: { fontSize: "0.75rem", borderRadius: 8 } }
+      },
+      MuiMenu: {
+        styleOverrides: { paper: { border: `1px solid ${colors.divider}`, borderRadius: 12 } }
+      },
+      MuiSkeleton: {
+        styleOverrides: { rounded: { borderRadius: 12 } }
       }
     }
-  }
+  });
 };
-
-export const lightTheme = createTheme(lightThemeOptions);
-export const darkTheme = createTheme(darkThemeOptions);

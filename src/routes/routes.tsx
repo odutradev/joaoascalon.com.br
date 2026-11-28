@@ -1,39 +1,27 @@
-import { Navigate } from 'react-router-dom';
-import { lazy } from 'react';
+import { lazy } from "react";
 
-import CashManagement from '@pages/cashManagement';
-import DataManagement from '@pages/dataManagement';
-import NotFound from '@pages/notFound';
-import SignIn from '@pages/signIn';
-import Home from '@pages/home';
+import type { AppRoute } from "./types";
 
-const EventDetailsPage = lazy(() => import('@pages/eventDetails'));
-const MembersPage = lazy(() => import('@pages/members'));
-const EventsPage = lazy(() => import('@pages/events'));
+const CashManagementPage = lazy(() => import("@pages/cashManagement"));
+const DataManagementPage = lazy(() => import("@pages/dataManagement"));
+const EventDetailsPage = lazy(() => import("@pages/eventDetails"));
+const MembersPage = lazy(() => import("@pages/members"));
+const NotFoundPage = lazy(() => import("@pages/notFound"));
+const EventsPage = lazy(() => import("@pages/events"));
+const SignInPage = lazy(() => import("@pages/signIn"));
+const HomePage = lazy(() => import("@pages/home"));
 
-const routes = [
-    {
-        path: '/',
-        privateRoute: false,
-        routes: [
-            ['*', <Navigate to="/not-found" replace/>],
-            ['/not-found', <NotFound />],
-            ['/signin', <SignIn />],
-            ['', <Navigate to="/signin" replace />]
-        ]
-    },
-    {
-        path: '/',
-        privateRoute: true,
-        routes: [
-            ['cash-management', <CashManagement />],
-            ['data-management', <DataManagement />],
-            ['home', <Home />],
-            ['events', <EventsPage />],
-            ['events/:eventId', <EventDetailsPage />],
-            ['members', <MembersPage />],
-        ]
-    }
+export const publicRoutes: AppRoute[] = [
+  { path: "/signin", element: <SignInPage /> },
+  { path: "/not-found", element: <NotFoundPage /> }
 ];
 
-export default routes;
+// Rotas dentro do layout com menu; requiredRole restringe a página a um cargo
+export const privateRoutes: AppRoute[] = [
+  { path: "/home", element: <HomePage /> },
+  { path: "/cash-management", element: <CashManagementPage /> },
+  { path: "/events", element: <EventsPage /> },
+  { path: "/events/:eventId", element: <EventDetailsPage /> },
+  { path: "/members", element: <MembersPage /> },
+  { path: "/data-management", element: <DataManagementPage />, requiredRole: "admin" }
+];
