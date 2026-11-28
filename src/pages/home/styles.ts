@@ -1,47 +1,63 @@
-import { styled } from '@mui/material/styles';
-import { Box, Card as MuiCard } from '@mui/material';
+import { styled } from "@mui/material/styles";
 
-export const Container = styled(Box)`
+export const BalanceCard = styled("section")`
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-  background: ${({ theme }) => theme.palette.background.default};
+  gap: ${({ theme }) => theme.spacing(0.5)};
+  margin-bottom: ${({ theme }) => theme.spacing(4)};
 
-  @media (max-width: 600px) {
-    padding: 1rem;
+  & .MuiTypography-h3 {
+    font-size: 2.25rem;
+
+    ${({ theme }) => theme.breakpoints.up("sm")} {
+      font-size: 2.75rem;
+    }
   }
 `;
 
-export const Card = styled(MuiCard)`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  padding: 3rem;
-  max-width: 500px;
-  width: 100%;
+export const QuickActions = styled("div")`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ${({ theme }) => theme.spacing(1)};
+  margin-top: ${({ theme }) => theme.spacing(2)};
 
-  @media (max-width: 600px) {
-    padding: 2rem;
-    gap: 1.5rem;
+  ${({ theme }) => theme.breakpoints.up("sm")} {
+    display: flex;
   }
 `;
 
-export const ButtonContainer = styled(Box)`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
+export const Section = styled("section")`
+  margin-bottom: ${({ theme }) => theme.spacing(4)};
 `;
 
-export const RoleBadge = styled(Box)`
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  background: ${({ theme }) => theme.palette.primary.main};
-  color: white;
-  font-weight: 600;
-  font-size: 0.875rem;
+export const StatsGrid = styled("div")`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.spacing(1.5)};
+
+  & > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  ${({ theme }) => theme.breakpoints.up("sm")} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    & > :last-child {
+      grid-column: auto;
+    }
+  }
+`;
+
+export const EventsGrid = styled("div")`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: ${({ theme }) => theme.spacing(1.5)};
+
+  ${({ theme }) => theme.breakpoints.up("sm")} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  ${({ theme }) => theme.breakpoints.up("lg")} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 `;

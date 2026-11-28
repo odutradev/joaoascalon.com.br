@@ -26,7 +26,6 @@ const useMembersPage = (): UseMembersPage => {
   const [deleteTarget, setDeleteTarget] = useState<MemberRecord>();
 
   const loadMembers = useCallback(async () => {
-    setIsLoading(true);
     const result = await getAllMembers();
     if ("error" in result) setError(result.error);
     else {
@@ -70,7 +69,7 @@ const useMembersPage = (): UseMembersPage => {
   const findDuplicate = (data: MemberFormData) =>
     members.find(
       (member) =>
-        member._id !== editingMember?._id &&
+        member.id !== editingMember?.id &&
         ((!!data.cpf && member.data.cpf === data.cpf) ||
           (!!data.scoutRegistration && member.data.scoutRegistration === data.scoutRegistration))
     );
@@ -82,7 +81,7 @@ const useMembersPage = (): UseMembersPage => {
       return;
     }
 
-    const memberId = editingMember?._id;
+    const memberId = editingMember?.id;
     await runAction({
       action: async () => (memberId ? await updateMember(memberId, data) : await createMember(data)),
       toastMessages: {
@@ -97,13 +96,16 @@ const useMembersPage = (): UseMembersPage => {
     }).catch(() => undefined);
   };
 
-  const handleAskDelete = (member: MemberRecord) => setDeleteTarget(member);
+  const handleAskDelete = (member: MemberRecord) => {
+    setIsFormOpen(false);
+    setDeleteTarget(member);
+  };
 
   const handleCloseDelete = () => setDeleteTarget(undefined);
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
-    const memberId = deleteTarget._id;
+    const memberId = deleteTarget.id;
     runAction({
       action: async () => await deleteMember(memberId),
       toastMessages: {
@@ -111,7 +113,10 @@ const useMembersPage = (): UseMembersPage => {
         success: "Participante excluído",
         error: "Erro ao excluir participante"
       },
-      callback: () => loadMembers()
+      callback: () => {
+        setEditingMember(undefined);
+        loadMembers();
+      }
     }).catch(() => undefined);
   };
 
@@ -125,6 +130,7 @@ const useMembersPage = (): UseMembersPage => {
     isFormOpen,
     editingMember,
     deleteTarget,
+    loadMembers,
     handleSearch,
     handleOpenCreate,
     handleOpenEdit,

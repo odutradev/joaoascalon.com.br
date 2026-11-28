@@ -1,64 +1,50 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Typography, Alert } from '@mui/material';
-import { Lock } from '@mui/icons-material';
+import { useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { Typography } from "@mui/material";
 
-import PinInput from '@components/pinInput';
-import useAuthStore from '@stores/auth';
-import { validatePin } from '@utils/constants/pins';
-import { Container, Card, LogoContainer } from './styles';
-import defaultConfig from '@assets/config/default';
+import defaultConfig from "@assets/config/default";
+import { validatePin } from "@utils/constants/pins";
+import PinInput from "@components/pinInput";
+import useAuthStore from "@stores/auth";
+import { Card, Container, Footer } from "./styles";
 
 const SignIn = () => {
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { auth, login } = useAuthStore();
+  const [hasError, setHasError] = useState(false);
 
-  const handlePinComplete = async (pin: string) => {
-    setLoading(true);
-    setError(false);
+  if (auth.isAuthenticated) return <Navigate to="/home" replace />;
 
-    await new Promise(resolve => setTimeout(resolve, 300));
-
+  const handlePinComplete = (pin: string) => {
     const role = validatePin(pin);
-
-    if (role) {
-      login(role);
-      navigate('/home');
-    } else {
-      setError(true);
-      setLoading(false);
+    if (!role) {
+      setHasError(true);
+      return;
     }
+    login(role);
+    navigate("/home", { replace: true });
   };
 
   return (
     <Container>
       <Card>
-        <LogoContainer>
-          <Lock sx={{ fontSize: 40, color: 'white' }} />
-        </LogoContainer>
-
-        <Typography variant="h4" fontWeight={700} textAlign="center">
-          {defaultConfig.title}
+        <img src="/images/icon.svg" alt="" width={56} height={56} />
+        <div>
+          <Typography variant="h4" component="h1" textAlign="center">
+            {defaultConfig.title}
+          </Typography>
+          <Typography color="text.secondary" textAlign="center" mt={0.5}>
+            Digite seu PIN para entrar
+          </Typography>
+        </div>
+        <PinInput onComplete={handlePinComplete} onChange={() => setHasError(false)} error={hasError} />
+        <Typography variant="body2" color="error" minHeight={20} role="alert">
+          {hasError ? "PIN incorreto. Tente de novo." : ""}
         </Typography>
-
-        <Typography variant="body1" color="text.secondary" textAlign="center">
-          Digite seu PIN de 5 dígitos para acessar
-        </Typography>
-
-        <PinInput 
-          onComplete={handlePinComplete}
-          error={error}
-          disabled={loading}
-        />
-
-        {error && (
-          <Alert severity="error" sx={{ width: '100%' }}>
-            PIN inválido. Tente novamente.
-          </Alert>
-        )}
       </Card>
+      <Footer variant="caption" color="text.secondary">
+        v{defaultConfig.version}
+      </Footer>
     </Container>
   );
 };

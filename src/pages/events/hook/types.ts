@@ -14,6 +14,6 @@ export interface UseEventsPage {
   isFormOpen: boolean;
   handleOpenForm: () => void;
   handleCloseForm: () => void;
+  loadEvents: () => Promise<void>;
   handleCreate: (data: EventFormData) => Promise<void>;
-  handleOpenEvent: (eventId: string) => void;
 }

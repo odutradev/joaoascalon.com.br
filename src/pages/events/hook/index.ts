@@ -20,7 +20,6 @@ const useEventsPage = (): UseEventsPage => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const loadEvents = useCallback(async () => {
-    setIsLoading(true);
     const result = await getAllEvents();
     if ("error" in result) setError(result.error);
     else {
@@ -47,8 +46,6 @@ const useEventsPage = (): UseEventsPage => {
 
   const handleCloseForm = () => setIsFormOpen(false);
 
-  const handleOpenEvent = (eventId: string) => navigate(`/events/${eventId}`);
-
   const handleCreate = async (data: EventFormData) => {
     await runAction({
       action: async () => await createEvent({ ...data, participants: [], transactions: [] }),
@@ -59,7 +56,7 @@ const useEventsPage = (): UseEventsPage => {
       },
       callback: (created: EventRecord) => {
         setIsFormOpen(false);
-        if (created?._id) navigate(`/events/${created._id}`);
+        if (created?.id) navigate(`/events/${created.id}`);
         else loadEvents();
       }
     }).catch(() => undefined);
@@ -73,8 +70,8 @@ const useEventsPage = (): UseEventsPage => {
     isFormOpen,
     handleOpenForm,
     handleCloseForm,
-    handleCreate,
-    handleOpenEvent
+    loadEvents,
+    handleCreate
   };
 };
 

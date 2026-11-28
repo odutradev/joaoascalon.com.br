@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  Avatar,
   Button,
   Chip,
   IconButton,
@@ -9,32 +10,24 @@ import {
   MenuItem,
   TextField,
   ToggleButton,
-  ToggleButtonGroup,
   Tooltip,
-  Typography,
-  Box
+  Typography
 } from "@mui/material";
-import { Download, GroupAdd, PersonRemove, Search, Groups } from "@mui/icons-material";
+import { Close, FileDownloadOutlined, GroupAdd, GroupsOutlined, Search } from "@mui/icons-material";
 
 import { participantStatusOptions } from "@assets/data/participantStatus";
+import { ListRow, RowText } from "@components/listCard/styles";
 import ConfirmDialog from "@components/confirmDialog";
 import EmptyState from "@components/emptyState";
-import { normalizeSearch } from "@utils/functions/format";
+import ListCard from "@components/listCard";
+import { getInitials, normalizeSearch } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import AddParticipantsDialog from "@pages/eventDetails/subcomponents/addParticipantsDialog";
-import {
-  FilterChips,
-  ParticipantActions,
-  ParticipantInfo,
-  ParticipantItem,
-  ParticipantList,
-  SectionHeader,
-  Toolbar
-} from "./styles";
+import { FilterGroup, RowActions, StatusGroup, Toolbar, ToolbarActions } from "./styles";
 
 import type { MouseEvent } from "react";
 import type { ParticipantFilter } from "./types";
-import type { ParticipantRow, ExportMode } from "@pages/eventDetails/hook/types";
+import type { ExportMode, ParticipantRow } from "@pages/eventDetails/hook/types";
 import type { ParticipantStatus } from "@utils/types/models/event";
 
 const ParticipantsSection = () => {
@@ -79,123 +72,122 @@ const ParticipantsSection = () => {
     if (removeTarget) handleRemoveParticipant(removeTarget.memberId);
   };
 
+  const isEmptyEvent = summary.participantsCount === 0;
+
   return (
-    <Box component="section" aria-labelledby="participants-title" mb={4}>
-      <SectionHeader>
-        <Typography id="participants-title" variant="h6" component="h2" fontWeight={600}>
-          Participantes ({summary.participantsCount})
-        </Typography>
-        <Box display="flex" gap={1}>
-          <Button
-            variant="outlined"
-            startIcon={<Download />}
-            onClick={handleOpenExport}
-            disabled={summary.participantsCount === 0}
-            aria-haspopup="menu"
-          >
-            Exportar
-          </Button>
-          {canEdit && (
-            <Button variant="contained" startIcon={<GroupAdd />} onClick={() => setIsAddOpen(true)}>
-              Adicionar
-            </Button>
-          )}
-        </Box>
-      </SectionHeader>
-
-      <Toolbar>
-        <FilterChips role="group" aria-label="Filtrar por situação">
-          <Chip
-            label={`Todos (${counts.all})`}
-            color={filter === "all" ? "primary" : "default"}
-            variant={filter === "all" ? "filled" : "outlined"}
-            onClick={() => setFilter("all")}
-            aria-pressed={filter === "all"}
-          />
-          {participantStatusOptions.map((option) => (
-            <Chip
-              key={option.value}
-              label={`${option.pluralLabel} (${counts[option.value]})`}
-              color={filter === option.value ? option.color : "default"}
-              variant={filter === option.value ? "filled" : "outlined"}
-              onClick={() => setFilter(option.value)}
-              aria-pressed={filter === option.value}
-            />
-          ))}
-        </FilterChips>
-        <TextField
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Buscar por nome ou registro"
-          size="small"
-          sx={{ flex: 1 }}
-          slotProps={{
-            input: { startAdornment: <InputAdornment position="start"><Search /></InputAdornment> },
-            htmlInput: { "aria-label": "Buscar participantes do evento" }
-          }}
-        />
-      </Toolbar>
-
-      {visibleRows.length === 0 ? (
+    <section aria-label="Participantes do evento">
+      {isEmptyEvent ? (
         <EmptyState
-          icon={Groups}
-          title={summary.participantsCount === 0 ? "Nenhum participante no evento" : "Nenhum participante encontrado"}
-          description={summary.participantsCount === 0 ? "Adicione participantes a partir do cadastro geral" : "Ajuste o filtro ou a busca"}
+          icon={GroupsOutlined}
+          title="Ninguém no evento ainda"
+          description="Puxe as pessoas da lista geral. Todas entram como pendentes."
+          action={
+            canEdit && (
+              <Button variant="contained" startIcon={<GroupAdd />} onClick={() => setIsAddOpen(true)}>
+                Adicionar participantes
+              </Button>
+            )
+          }
         />
       ) : (
-        <ParticipantList>
-          {visibleRows.map((row) => {
-            const statusOption = participantStatusOptions.find((option) => option.value === row.status);
-            return (
-              <ParticipantItem key={row.memberId}>
-                <ParticipantInfo>
-                  <Typography fontWeight={600} noWrap color={row.member ? "text.primary" : "text.disabled"}>
-                    {row.name}
-                  </Typography>
-                  {row.member?.data.scoutRegistration && (
-                    <Typography variant="body2" color="text.secondary">
-                      Registro {row.member.data.scoutRegistration}
-                    </Typography>
-                  )}
-                </ParticipantInfo>
-                <ParticipantActions>
-                  {canEdit ? (
-                    <ToggleButtonGroup
-                      value={row.status}
-                      exclusive
-                      size="small"
-                      onChange={handleStatusToggle(row.memberId, row.status)}
-                      aria-label={`Situação de ${row.name}`}
-                    >
-                      {participantStatusOptions.map((option) => (
-                        <ToggleButton key={option.value} value={option.value} color={option.color}>
-                          {option.label}
-                        </ToggleButton>
-                      ))}
-                    </ToggleButtonGroup>
-                  ) : (
-                    statusOption && <Chip size="small" label={statusOption.label} color={statusOption.color} />
-                  )}
-                  {canEdit && (
-                    <Tooltip title="Remover do evento">
-                      <IconButton aria-label={`Remover ${row.name} do evento`} color="error" onClick={() => setRemoveTarget(row)}>
-                        <PersonRemove />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                </ParticipantActions>
-              </ParticipantItem>
-            );
-          })}
-        </ParticipantList>
+        <>
+          <Toolbar>
+            <FilterGroup value={filter} exclusive size="small" onChange={(_, value: ParticipantFilter | null) => value && setFilter(value)} aria-label="Filtrar por situação">
+              <ToggleButton value="all">
+                Todos<span className="count">{counts.all}</span>
+              </ToggleButton>
+              {participantStatusOptions.map((option) => (
+                <ToggleButton key={option.value} value={option.value}>
+                  {option.pluralLabel}
+                  <span className="count">{counts[option.value]}</span>
+                </ToggleButton>
+              ))}
+            </FilterGroup>
+            <ToolbarActions>
+              <TextField
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar"
+                size="small"
+                sx={{ flex: 1 }}
+                slotProps={{
+                  input: { startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> },
+                  htmlInput: { "aria-label": "Buscar participantes do evento" }
+                }}
+              />
+              <Tooltip title="Exportar lista">
+                <IconButton onClick={handleOpenExport} aria-label="Exportar lista" aria-haspopup="menu">
+                  <FileDownloadOutlined />
+                </IconButton>
+              </Tooltip>
+              {canEdit && (
+                <Button variant="contained" startIcon={<GroupAdd />} onClick={() => setIsAddOpen(true)}>
+                  Adicionar
+                </Button>
+              )}
+            </ToolbarActions>
+          </Toolbar>
+
+          {visibleRows.length === 0 ? (
+            <EmptyState icon={Search} title="Ninguém encontrado" description="Ajuste o filtro ou a busca." />
+          ) : (
+            <ListCard>
+              {visibleRows.map((row) => {
+                const statusOption = participantStatusOptions.find((option) => option.value === row.status);
+                const registration = row.member?.data.scoutRegistration;
+                return (
+                  <ListRow key={row.memberId} sx={{ flexWrap: { xs: "wrap", sm: "nowrap" } }}>
+                    <Avatar sx={{ width: 36, height: 36, fontSize: "0.8125rem", fontWeight: 600 }}>{getInitials(row.name)}</Avatar>
+                    <RowText>
+                      <Typography fontWeight={500} noWrap color={row.member ? "text.primary" : "text.disabled"}>
+                        {row.name}
+                      </Typography>
+                      {registration && (
+                        <Typography variant="body2" color="text.secondary">
+                          Registro {registration}
+                        </Typography>
+                      )}
+                    </RowText>
+                    <RowActions>
+                      {canEdit ? (
+                        <StatusGroup
+                          value={row.status}
+                          exclusive
+                          size="small"
+                          onChange={handleStatusToggle(row.memberId, row.status)}
+                          aria-label={`Situação de ${row.name}`}
+                        >
+                          {participantStatusOptions.map((option) => (
+                            <ToggleButton key={option.value} value={option.value} color={option.color}>
+                              {option.label}
+                            </ToggleButton>
+                          ))}
+                        </StatusGroup>
+                      ) : (
+                        statusOption && <Chip size="small" variant="outlined" label={statusOption.label} color={statusOption.color} />
+                      )}
+                      {canEdit && (
+                        <Tooltip title="Remover do evento">
+                          <IconButton size="small" aria-label={`Remover ${row.name} do evento`} onClick={() => setRemoveTarget(row)}>
+                            <Close fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                    </RowActions>
+                  </ListRow>
+                );
+              })}
+            </ListCard>
+          )}
+        </>
       )}
 
       <Menu anchorEl={exportAnchor} open={!!exportAnchor} onClose={() => setExportAnchor(null)}>
         <MenuItem onClick={() => handleExportClick("complete")}>
-          <ListItemText primary="Lista completa" secondary="Todos em ordem alfabética, com a situação" />
+          <ListItemText primary="Lista completa" secondary="Todos em ordem alfabética" />
         </MenuItem>
         <MenuItem onClick={() => handleExportClick("byStatus")}>
-          <ListItemText primary="Separada por situação" secondary="Pagos, pendentes e isentos em blocos" />
+          <ListItemText primary="Separada por situação" secondary="Pagos, pendentes e isentos" />
         </MenuItem>
       </Menu>
 
@@ -203,13 +195,13 @@ const ParticipantsSection = () => {
 
       <ConfirmDialog
         open={!!removeTarget}
-        title="Remover participante"
+        title="Remover do evento"
         message={`Remover ${removeTarget?.name ?? ""} deste evento? O cadastro geral não é alterado.`}
         confirmText="Remover"
         onConfirm={handleConfirmRemove}
         onClose={() => setRemoveTarget(undefined)}
       />
-    </Box>
+    </section>
   );
 };
 

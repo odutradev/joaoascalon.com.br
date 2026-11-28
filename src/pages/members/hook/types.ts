@@ -13,6 +13,7 @@ export interface UseMembersPage {
   isFormOpen: boolean;
   editingMember?: MemberRecord;
   deleteTarget?: MemberRecord;
+  loadMembers: () => Promise<void>;
   handleSearch: (event: ChangeEvent<HTMLInputElement>) => void;
   handleOpenCreate: () => void;
   handleOpenEdit: (member: MemberRecord) => void;

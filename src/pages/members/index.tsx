@@ -1,16 +1,29 @@
-import { Button, IconButton, InputAdornment, TextField, Tooltip, Typography } from "@mui/material";
-import { Delete, Edit, PersonAdd, Groups, Search } from "@mui/icons-material";
+import { Avatar, Button, InputAdornment, TextField, Typography } from "@mui/material";
+import { GroupsOutlined, PersonAdd, Search } from "@mui/icons-material";
 
+import { ListRow, RowText } from "@components/listCard/styles";
 import ConfirmDialog from "@components/confirmDialog";
 import PageHeader from "@components/pageHeader";
 import EmptyState from "@components/emptyState";
+import ListCard from "@components/listCard";
 import Errors from "@components/errors";
+import { formatDate, getAge, getInitials } from "@utils/functions/format";
 import { formatCpf } from "@utils/functions/cpf";
-import { formatDate, getAge } from "@utils/functions/format";
 import MemberFormDialog from "./subcomponents/memberFormDialog";
 import MembersSkeleton from "./skeleton";
 import useMembersPage from "./hook";
-import { Container, MemberDetails, MemberInfo, MemberList, MemberRow } from "./styles";
+import { Details, SearchBar } from "./styles";
+
+import type { MemberRecord } from "@utils/types/models/member";
+
+const describeMember = ({ data }: MemberRecord) => {
+  const age = getAge(data.birthDate);
+  return [
+    data.scoutRegistration && `Registro ${data.scoutRegistration}`,
+    data.cpf && `CPF ${formatCpf(data.cpf)}`,
+    data.birthDate && `${formatDate(data.birthDate)}${age !== null ? ` (${age} anos)` : ""}`
+  ].filter(Boolean);
+};
 
 const MembersPage = () => {
   const {
@@ -23,6 +36,7 @@ const MembersPage = () => {
     isFormOpen,
     editingMember,
     deleteTarget,
+    loadMembers,
     handleSearch,
     handleOpenCreate,
     handleOpenEdit,
@@ -33,83 +47,80 @@ const MembersPage = () => {
     handleConfirmDelete
   } = useMembersPage();
 
-  if (isLoading && members.length === 0) return <MembersSkeleton />;
-  if (error) return <Errors title="Erro" message={error} />;
+  if (isLoading) return <MembersSkeleton />;
+  if (error) return <Errors message={error} onRetry={loadMembers} />;
 
   return (
-    <Container>
+    <>
       <PageHeader
-        title="Participantes"
-        subtitle={`${members.length} cadastrado${members.length === 1 ? "" : "s"} · lista usada por todos os eventos`}
+        title="Pessoas"
+        subtitle={`${members.length} cadastrada${members.length === 1 ? "" : "s"} · a lista usada em todos os eventos`}
         actions={
           canEdit && (
             <Button variant="contained" startIcon={<PersonAdd />} onClick={handleOpenCreate}>
-              Novo participante
+              Nova pessoa
             </Button>
           )
         }
       />
 
-      <TextField
-        value={search}
-        onChange={handleSearch}
-        placeholder="Buscar por nome, CPF ou registro"
-        size="small"
-        fullWidth
-        slotProps={{
-          input: { startAdornment: <InputAdornment position="start"><Search /></InputAdornment> },
-          htmlInput: { "aria-label": "Buscar participantes" }
-        }}
-      />
+      {members.length > 0 && (
+        <SearchBar>
+          <TextField
+            value={search}
+            onChange={handleSearch}
+            placeholder="Buscar por nome, CPF ou registro"
+            size="small"
+            fullWidth
+            slotProps={{
+              input: { startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> },
+              htmlInput: { "aria-label": "Buscar pessoas" }
+            }}
+          />
+        </SearchBar>
+      )}
 
       {filteredMembers.length === 0 ? (
         <EmptyState
-          icon={Groups}
-          title={members.length === 0 ? "Nenhum participante cadastrado" : "Nenhum participante encontrado"}
-          description={members.length === 0 ? "Cadastre o primeiro participante para usá-lo nos eventos" : "Tente outro termo de busca"}
+          icon={GroupsOutlined}
+          title={members.length === 0 ? "Ninguém cadastrado ainda" : "Ninguém encontrado"}
+          description={members.length === 0 ? "Só o nome é obrigatório. CPF, nascimento e registro são opcionais." : "Tente outro termo de busca."}
+          action={
+            members.length === 0 &&
+            canEdit && (
+              <Button variant="outlined" startIcon={<PersonAdd />} onClick={handleOpenCreate}>
+                Cadastrar pessoa
+              </Button>
+            )
+          }
         />
       ) : (
-        <MemberList>
+        <ListCard aria-label="Pessoas cadastradas">
           {filteredMembers.map((member) => {
-            const { scoutRegistration, cpf, birthDate } = member.data;
-            const age = getAge(birthDate);
-            const hasDetails = !!(scoutRegistration || cpf || birthDate);
+            const details = describeMember(member);
+            const handleClick = canEdit ? () => handleOpenEdit(member) : undefined;
             return (
-              <MemberRow key={member._id}>
-                <MemberInfo>
-                  <Typography fontWeight={600} noWrap>
+              <ListRow
+                key={member.id}
+                $clickable={canEdit}
+                onClick={handleClick}
+                onKeyDown={(event) => event.key === "Enter" && handleClick?.()}
+                tabIndex={canEdit ? 0 : undefined}
+                aria-label={canEdit ? `Editar ${member.data.name}` : undefined}
+              >
+                <Avatar sx={{ width: 36, height: 36, fontSize: "0.8125rem", fontWeight: 600 }}>{getInitials(member.data.name)}</Avatar>
+                <RowText>
+                  <Typography fontWeight={500} noWrap>
                     {member.data.name}
                   </Typography>
-                  <MemberDetails>
-                    {scoutRegistration && <span>Registro {scoutRegistration}</span>}
-                    {cpf && <span>CPF {formatCpf(cpf)}</span>}
-                    {birthDate && (
-                      <span>
-                        {formatDate(birthDate)}
-                        {age !== null && ` (${age} anos)`}
-                      </span>
-                    )}
-                    {!hasDetails && <span>Sem dados complementares</span>}
-                  </MemberDetails>
-                </MemberInfo>
-                {canEdit && (
-                  <>
-                    <Tooltip title="Editar">
-                      <IconButton aria-label={`Editar ${member.data.name}`} onClick={() => handleOpenEdit(member)}>
-                        <Edit />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Excluir">
-                      <IconButton aria-label={`Excluir ${member.data.name}`} color="error" onClick={() => handleAskDelete(member)}>
-                        <Delete />
-                      </IconButton>
-                    </Tooltip>
-                  </>
-                )}
-              </MemberRow>
+                  <Details>
+                    {details.length > 0 ? details.map((detail) => <span key={detail as string}>{detail}</span>) : <span>Só o nome</span>}
+                  </Details>
+                </RowText>
+              </ListRow>
             );
           })}
-        </MemberList>
+        </ListCard>
       )}
 
       {canEdit && (
@@ -118,17 +129,18 @@ const MembersPage = () => {
           initialValues={editingMember?.data}
           onClose={handleCloseForm}
           onSubmit={handleSubmit}
+          onDelete={editingMember ? () => handleAskDelete(editingMember) : undefined}
         />
       )}
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Excluir participante"
-        message={`Excluir ${deleteTarget?.data.name ?? ""} do cadastro? Nos eventos em que ele estiver, aparecerá como "cadastro removido".`}
+        title="Excluir pessoa"
+        message={`Excluir ${deleteTarget?.data.name ?? ""} do cadastro? Nos eventos em que estiver, aparecerá como "cadastro removido".`}
         onConfirm={handleConfirmDelete}
         onClose={handleCloseDelete}
       />
-    </Container>
+    </>
   );
 };
 

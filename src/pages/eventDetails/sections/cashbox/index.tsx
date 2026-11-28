@@ -1,12 +1,16 @@
 import { useMemo, useState } from "react";
-import { Button, IconButton, Tooltip, Typography, Box } from "@mui/material";
-import { Delete, Groups, RemoveCircleOutline, AddCircleOutline } from "@mui/icons-material";
+import { Button, IconButton, Tooltip, Typography } from "@mui/material";
+import { Add, ArrowDownwardRounded, ArrowUpwardRounded, DeleteOutline, GroupsOutlined, Remove } from "@mui/icons-material";
 
+import { ListRow, RowText } from "@components/listCard/styles";
+import { Amount, TypeIcon } from "@components/transactionRow/styles";
+import SectionHeader from "@components/sectionHeader";
 import ConfirmDialog from "@components/confirmDialog";
+import ListCard from "@components/listCard";
 import { formatCurrency, formatDate } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import TransactionDialog from "@pages/eventDetails/subcomponents/transactionDialog";
-import { Amount, CashList, CashRow, CashRowInfo, SectionHeader } from "./styles";
+import { Actions } from "./styles";
 
 import type { EventTransaction, EventTransactionType } from "@utils/types/models/event";
 
@@ -28,62 +32,75 @@ const CashboxSection = () => {
   };
 
   return (
-    <Box component="section" aria-labelledby="cashbox-title" mb={4}>
-      <SectionHeader>
-        <Typography id="cashbox-title" variant="h6" component="h2" fontWeight={600}>
-          Caixa do evento
-        </Typography>
-        {canEdit && (
-          <Box display="flex" gap={1}>
-            <Button variant="outlined" color="success" startIcon={<AddCircleOutline />} onClick={() => setDialogType("entry")}>
-              Entrada
-            </Button>
-            <Button variant="outlined" color="error" startIcon={<RemoveCircleOutline />} onClick={() => setDialogType("exit")}>
-              Saída
-            </Button>
-          </Box>
-        )}
-      </SectionHeader>
+    <section aria-labelledby="cashbox-title">
+      <SectionHeader
+        id="cashbox-title"
+        title={`Saldo ${formatCurrency(summary.balance)}`}
+        action={
+          canEdit && (
+            <Actions>
+              <Button variant="outlined" color="success" startIcon={<Add />} onClick={() => setDialogType("entry")}>
+                Entrada
+              </Button>
+              <Button variant="outlined" color="error" startIcon={<Remove />} onClick={() => setDialogType("exit")}>
+                Saída
+              </Button>
+            </Actions>
+          )
+        }
+      />
 
-      <CashList>
-        <CashRow>
-          <Groups color="success" aria-hidden />
-          <CashRowInfo>
-            <Typography fontWeight={600}>Pagamentos dos participantes</Typography>
+      <ListCard>
+        <ListRow>
+          <TypeIcon $tone="success" aria-hidden>
+            <GroupsOutlined fontSize="small" />
+          </TypeIcon>
+          <RowText>
+            <Typography fontWeight={500}>Pagamentos dos participantes</Typography>
             <Typography variant="body2" color="text.secondary">
-              {summary.paidCount} × {formatCurrency(event.data.pricePerPerson)} · calculado automaticamente
+              {summary.paidCount} × {formatCurrency(event.data.pricePerPerson)} · automático
             </Typography>
-          </CashRowInfo>
-          <Amount color="success.main">+ {formatCurrency(summary.paymentsTotal)}</Amount>
-        </CashRow>
+          </RowText>
+          <Amount $tone="success" $isPending={false}>
+            + {formatCurrency(summary.paymentsTotal)}
+          </Amount>
+        </ListRow>
 
         {transactions.map((transaction) => {
           const isEntry = transaction.type === "entry";
           return (
-            <CashRow key={transaction.id}>
-              {isEntry ? <AddCircleOutline color="success" aria-hidden /> : <RemoveCircleOutline color="error" aria-hidden />}
-              <CashRowInfo>
-                <Typography fontWeight={600} noWrap>
+            <ListRow key={transaction.id}>
+              <TypeIcon $tone={isEntry ? "success" : "error"} aria-hidden>
+                {isEntry ? <ArrowDownwardRounded fontSize="small" /> : <ArrowUpwardRounded fontSize="small" />}
+              </TypeIcon>
+              <RowText>
+                <Typography fontWeight={500} noWrap>
                   {transaction.title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {isEntry ? "Entrada" : "Saída"} · {formatDate(transaction.date)}
                 </Typography>
-              </CashRowInfo>
-              <Amount color={isEntry ? "success.main" : "error.main"}>
+              </RowText>
+              <Amount $tone={isEntry ? "success" : "default"} $isPending={false}>
                 {isEntry ? "+" : "−"} {formatCurrency(transaction.amount)}
               </Amount>
               {canEdit && (
                 <Tooltip title="Excluir lançamento">
-                  <IconButton aria-label={`Excluir lançamento ${transaction.title}`} color="error" onClick={() => setRemoveTarget(transaction)}>
-                    <Delete />
+                  <IconButton size="small" aria-label={`Excluir lançamento ${transaction.title}`} onClick={() => setRemoveTarget(transaction)}>
+                    <DeleteOutline fontSize="small" />
                   </IconButton>
                 </Tooltip>
               )}
-            </CashRow>
+            </ListRow>
           );
         })}
-      </CashList>
+      </ListCard>
+
+      {transactions.length === 0 && (
+        <Typography variant="body2" color="text.secondary" mt={1.5}>
+          Lance aqui o que entrou ou saiu além das inscrições: doações, rifas, transporte, alimentação.
+        </Typography>
+      )}
 
       {canEdit && <TransactionDialog type={dialogType} onClose={() => setDialogType(null)} />}
 
@@ -94,7 +111,7 @@ const CashboxSection = () => {
         onConfirm={handleConfirmRemove}
         onClose={() => setRemoveTarget(undefined)}
       />
-    </Box>
+    </section>
   );
 };
 

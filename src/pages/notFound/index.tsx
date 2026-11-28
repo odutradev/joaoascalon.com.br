@@ -1,12 +1,10 @@
-import Errors from '@components/errors';
-import { Container } from './styles';
+import Errors from "@components/errors";
+import { Container } from "./styles";
 
-const NotFound = () => {
-  return (
-    <Container>
-      <Errors title="404" message=" Desculpe, a página que você está procurando não existe."/>
-    </Container>
-  );
-};
+const NotFound = () => (
+  <Container>
+    <Errors title="Página não encontrada" message="O endereço que você abriu não existe." onRetry={() => window.history.back()} />
+  </Container>
+);
 
 export default NotFound;

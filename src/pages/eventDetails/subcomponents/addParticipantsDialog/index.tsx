@@ -32,7 +32,7 @@ const AddParticipantsDialog = ({ open, onClose }: AddParticipantsDialogProps) =>
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      await handleAddParticipants(selected.map((member) => member._id));
+      await handleAddParticipants(selected.map((member) => member.id));
       onClose();
     } finally {
       setIsSubmitting(false);
@@ -60,7 +60,7 @@ const AddParticipantsDialog = ({ open, onClose }: AddParticipantsDialogProps) =>
               onChange={(_, value) => setSelected(value)}
               getOptionLabel={(member) => member.data.name}
               filterOptions={filterMembers}
-              isOptionEqualToValue={(option, value) => option._id === value._id}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
               renderOption={({ key, ...props }, member) => (
                 <li key={key} {...props}>
                   {member.data.name}

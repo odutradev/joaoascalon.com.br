@@ -57,7 +57,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
 
   const participantRows = useMemo<ParticipantRow[]>(() => {
     if (!event) return [];
-    const membersById = new Map(members.map((member) => [member._id, member]));
+    const membersById = new Map(members.map((member) => [member.id, member]));
     return event.data.participants
       .map((participant) => {
         const member = membersById.get(participant.memberId);
@@ -69,7 +69,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
   const availableMembers = useMemo(() => {
     const participantIds = new Set(event?.data.participants.map((participant) => participant.memberId));
     return members
-      .filter((member) => !participantIds.has(member._id))
+      .filter((member) => !participantIds.has(member.id))
       .sort((a, b) => a.data.name.localeCompare(b.data.name, "pt-BR"));
   }, [event, members]);
 
@@ -80,9 +80,9 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     const next = buildNext(current.data);
     setEvent({ ...current, data: next });
     await runAction({
-      action: async () => await updateEvent(current._id, next),
+      action: async () => await updateEvent(current.id, next),
       toastMessages
-    }).catch(() => loadEvent(current._id));
+    }).catch(() => loadEvent(current.id));
   };
 
   const handleUpdateInfo = async (data: EventFormData) => {
@@ -95,7 +95,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
 
   const handleDeleteEvent = () => {
     if (!event) return;
-    const eventId = event._id;
+    const eventId = event.id;
     runAction({
       action: async () => await deleteEvent(eventId),
       toastMessages: { pending: "Excluindo evento...", success: "Evento excluído", error: "Erro ao excluir evento" },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "@mui/material";
-import { Delete, Edit } from "@mui/icons-material";
+import { Button, Tab, Tabs } from "@mui/material";
+import { EditOutlined } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
 
 import EventFormDialog from "@components/eventFormDialog";
@@ -14,13 +14,18 @@ import SummarySection from "./sections/summary";
 import EventDetailsSkeleton from "./skeleton";
 import useEventDetailsStore from "./hook/store";
 import useEventDetailsPage from "./hook";
-import { Columns, Container } from "./styles";
+import { TabsBar } from "./styles";
+
+import type { EventFormData } from "@utils/validations/event";
+
+type DetailsTab = "participants" | "cashbox";
 
 const EventDetailsPage = () => {
   const { eventId } = useParams<{ eventId: string }>();
-  const { event, isLoading, error, canEdit, loadEvent, handleUpdateInfo, handleDeleteEvent } = useEventDetailsPage();
+  const { event, summary, isLoading, error, canEdit, loadEvent, handleUpdateInfo, handleDeleteEvent } = useEventDetailsPage();
   const reset = useEventDetailsStore((store) => store.reset);
 
+  const [tab, setTab] = useState<DetailsTab>("participants");
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -29,49 +34,51 @@ const EventDetailsPage = () => {
     return () => reset();
   }, [eventId, loadEvent, reset]);
 
-  if (error) return <Errors title="Erro" message={error} />;
-  if (isLoading && !event) return <EventDetailsSkeleton />;
-  if (!event) return <Errors title="404" message="Evento não encontrado" />;
+  if (error) return <Errors message={error} onRetry={() => eventId && loadEvent(eventId)} />;
+  if (isLoading || !event || !summary) return <EventDetailsSkeleton />;
 
-  const handleSubmitEdit = async (data: Parameters<typeof handleUpdateInfo>[0]) => {
+  const handleSubmitEdit = async (data: EventFormData) => {
     await handleUpdateInfo(data);
     setIsEditOpen(false);
   };
 
-  const subtitle = [
-    formatDate(event.data.date),
-    `${formatCurrency(event.data.pricePerPerson)} por pessoa`,
-    event.data.description
-  ]
+  const handleAskDelete = () => {
+    setIsEditOpen(false);
+    setIsDeleteOpen(true);
+  };
+
+  const subtitle = [formatDate(event.data.date), `${formatCurrency(event.data.pricePerPerson)} por pessoa`, event.data.description]
     .filter(Boolean)
     .join(" · ");
 
   return (
-    <Container>
+    <>
       <PageHeader
         title={event.data.title}
         subtitle={subtitle}
         backTo="/events"
+        backLabel="Eventos"
         actions={
           canEdit && (
-            <>
-              <Button variant="outlined" startIcon={<Edit />} onClick={() => setIsEditOpen(true)}>
-                Editar
-              </Button>
-              <Button variant="outlined" color="error" startIcon={<Delete />} onClick={() => setIsDeleteOpen(true)}>
-                Excluir
-              </Button>
-            </>
+            <Button variant="outlined" color="inherit" startIcon={<EditOutlined />} onClick={() => setIsEditOpen(true)}>
+              Editar
+            </Button>
           )
         }
       />
 
       <SummarySection />
 
-      <Columns>
-        <ParticipantsSection />
-        <CashboxSection />
-      </Columns>
+      <TabsBar>
+        <Tabs value={tab} onChange={(_, value: DetailsTab) => setTab(value)} aria-label="Seções do evento">
+          <Tab value="participants" label={`Participantes · ${summary.participantsCount}`} id="tab-participants" aria-controls="panel-participants" />
+          <Tab value="cashbox" label="Caixa" id="tab-cashbox" aria-controls="panel-cashbox" />
+        </Tabs>
+      </TabsBar>
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === "participants" ? <ParticipantsSection /> : <CashboxSection />}
+      </div>
 
       {canEdit && (
         <EventFormDialog
@@ -79,6 +86,7 @@ const EventDetailsPage = () => {
           initialValues={event.data}
           onClose={() => setIsEditOpen(false)}
           onSubmit={handleSubmitEdit}
+          onDelete={handleAskDelete}
         />
       )}
 
@@ -89,7 +97,7 @@ const EventDetailsPage = () => {
         onConfirm={handleDeleteEvent}
         onClose={() => setIsDeleteOpen(false)}
       />
-    </Container>
+    </>
   );
 };
 

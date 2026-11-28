@@ -1,62 +1,32 @@
-import { styled } from '@mui/material/styles';
-import { Box, keyframes } from '@mui/material';
+import { styled } from "@mui/material/styles";
+import { Typography } from "@mui/material";
 
-const fadeIn = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-export const Container = styled(Box)`
+export const Container = styled("main")`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-  background: ${({ theme }) => theme.palette.background.default};
-
-  @media (max-width: 600px) {
-    padding: 1rem;
-  }
+  min-height: 100dvh;
+  padding: ${({ theme }) => theme.spacing(3, 2)};
 `;
 
-export const Card = styled(Box)`
+export const Card = styled("div")`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
-  padding: 3rem;
-  border-radius: 16px;
-  background: ${({ theme }) => theme.palette.background.paper};
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  animation: ${fadeIn} 0.5s ease-out;
-  max-width: 500px;
+  gap: ${({ theme }) => theme.spacing(3)};
   width: 100%;
+  max-width: 400px;
+  padding: ${({ theme }) => theme.spacing(4, 3, 2)};
 
-  @media (max-width: 600px) {
-    padding: 2rem;
-    gap: 1.5rem;
+  ${({ theme }) => theme.breakpoints.up("sm")} {
+    padding: ${({ theme }) => theme.spacing(5, 4, 3)};
+    border: 1px solid ${({ theme }) => theme.palette.divider};
+    border-radius: 20px;
+    background: ${({ theme }) => theme.palette.background.paper};
   }
 `;
 
-export const LogoContainer = styled(Box)`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, ${({ theme }) => theme.palette.primary.main}, ${({ theme }) => theme.palette.secondary.main});
-  box-shadow: 0 4px 12px rgba(4, 153, 200, 0.3);
-
-  @media (max-width: 600px) {
-    width: 60px;
-    height: 60px;
-  }
+export const Footer = styled(Typography)`
+  margin-top: ${({ theme }) => theme.spacing(3)};
 `;

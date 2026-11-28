@@ -1,578 +1,146 @@
-import { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Typography,
-  Button,
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Alert,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import {
-  CloudUpload,
-  CloudDownload,
-  DeleteForever,
-  ArrowBack,
-  Warning
-} from '@mui/icons-material';
+import { useState } from "react";
+import { Button, IconButton, ListItemIcon, Menu, MenuItem, Typography } from "@mui/material";
+import { DeleteOutline, FileDownloadOutlined, FileUploadOutlined, MoreVert, TableChartOutlined } from "@mui/icons-material";
 
-import Loading from '@components/loading';
-import Errors from '@components/errors';
-import {
-  exportProject,
-  importProject,
-  deleteProject,
-  getProjectStats,
-  exportCollection,
-  importCollection,
-  deleteCollection
-} from '@actions/dataManagement';
-import useMountOnce from '@hooks/useMountOnce';
-import useAction from '@hooks/useAction';
+import { ListRow, RowText } from "@components/listCard/styles";
+import SectionHeader from "@components/sectionHeader";
+import ConfirmDialog from "@components/confirmDialog";
+import PageHeader from "@components/pageHeader";
+import ListCard from "@components/listCard";
+import Loading from "@components/loading";
+import Errors from "@components/errors";
+import useDataManagementPage from "./hook";
+import { ActionCard, ActionsGrid, DangerCard, Section } from "./styles";
 
-import {
-  Container,
-  HeaderContainer,
-  StatsPanel,
-  StatItem,
-  ActionCard,
-  FileInputLabel
-} from './styles';
+import type { MouseEvent } from "react";
+import type { CollectionInfo } from "@actions/dataManagement/types";
 
-import type { DataManagementProps, ConfirmDialogProps } from './types';
-import type { ProjectStats } from '@actions/dataManagement/types';
+const DataManagement = () => {
+  const {
+    collections,
+    totalDocuments,
+    isLoading,
+    error,
+    pendingConfirm,
+    loadCollections,
+    handleExportProject,
+    handleExportCollection,
+    handleImportFile,
+    handleAskClearCollection,
+    handleAskDeleteAll,
+    handleCloseConfirm,
+    handleConfirm
+  } = useDataManagementPage();
 
-const ConfirmDialog = ({
-  open,
-  title,
-  message,
-  onConfirm,
-  onCancel,
-  confirmText = 'Confirmar',
-  cancelText = 'Cancelar',
-  severity = 'warning'
-}: ConfirmDialogProps) => (
-  <Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
-    <DialogTitle>
-      <Box display="flex" alignItems="center" gap={1}>
-        <Warning color={severity} />
-        <Typography variant="h6">{title}</Typography>
-      </Box>
-    </DialogTitle>
-    <DialogContent>
-      <Alert severity={severity}>
-        {message}
-      </Alert>
-    </DialogContent>
-    <DialogActions>
-      <Button onClick={onCancel} color="inherit">
-        {cancelText}
-      </Button>
-      <Button onClick={onConfirm} variant="contained" color={severity}>
-        {confirmText}
-      </Button>
-    </DialogActions>
-  </Dialog>
-);
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; collection: CollectionInfo } | null>(null);
 
-const DataManagement = ({}: DataManagementProps) => {
-  const [stats, setStats] = useState<ProjectStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [confirmDialog, setConfirmDialog] = useState<{
-    open: boolean;
-    title: string;
-    message: string;
-    action: () => void;
-    severity?: 'warning' | 'error' | 'info';
-  }>({
-    open: false,
-    title: '',
-    message: '',
-    action: () => {},
-    severity: 'warning'
-  });
-  const [selectedCollection, setSelectedCollection] = useState<string>('transaction-entries');
+  if (isLoading) return <Loading />;
+  if (error) return <Errors message={error} onRetry={loadCollections} />;
 
-  const projectFileInputRef = useRef<HTMLInputElement>(null);
-  const collectionFileInputRef = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
+  const handleOpenMenu = (collection: CollectionInfo) => (event: MouseEvent<HTMLElement>) =>
+    setMenu({ anchor: event.currentTarget, collection });
 
-  const loadStats = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const result = await getProjectStats();
-
-      if ('error' in result) {
-        setError(result.error);
-        return;
-      }
-
-      setStats(result);
-    } catch (err) {
-      setError('Erro ao carregar estatísticas');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+  const handleMenuAction = (action: (collection: CollectionInfo) => void) => () => {
+    if (menu) action(menu.collection);
+    setMenu(null);
   };
 
-  useMountOnce(() => {
-    loadStats();
-  });
-
-  const handleExportProject = async () => {
-    await useAction({
-      action: async () => {
-        const result = await exportProject('json');
-
-        if ('error' in result) {
-          throw new Error(result.error);
-        }
-
-        const blob = new Blob([result], {
-          type: 'application/json'
-        });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'projeto-completo.json';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-
-        return { success: true };
-      },
-      toastMessages: {
-        pending: 'Exportando projeto...',
-        success: 'Projeto exportado com sucesso!',
-        error: 'Erro ao exportar projeto'
-      }
-    });
-  };
-
-  const handleExportCollection = async () => {
-    await useAction({
-      action: async () => {
-        const result = await exportCollection(selectedCollection, 'json');
-
-        if ('error' in result) {
-          throw new Error(result.error);
-        }
-
-        const blob = new Blob([result], {
-          type: 'application/json'
-        });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${selectedCollection}.json`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-
-        return { success: true };
-      },
-      toastMessages: {
-        pending: 'Exportando coleção...',
-        success: 'Coleção exportada com sucesso!',
-        error: 'Erro ao exportar coleção'
-      }
-    });
-  };
-
-  const handleImportProject = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    await useAction({
-      action: async () => {
-        const text = await file.text();
-        let data;
-
-        try {
-          data = JSON.parse(text);
-        } catch {
-          throw new Error('Arquivo JSON inválido');
-        }
-
-        const result = await importProject(data);
-
-        if ('error' in result) {
-          throw new Error(result.error);
-        }
-
-        await loadStats();
-        return result;
-      },
-      callback: () => {
-        if (projectFileInputRef.current) {
-          projectFileInputRef.current.value = '';
-        }
-      },
-      toastMessages: {
-        pending: 'Importando projeto...',
-        success: 'Projeto importado com sucesso!',
-        error: 'Erro ao importar projeto'
-      }
-    });
-  };
-
-  const handleImportCollection = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    await useAction({
-      action: async () => {
-        const text = await file.text();
-        let data;
-
-        try {
-          data = JSON.parse(text);
-        } catch {
-          throw new Error('Arquivo JSON inválido');
-        }
-
-        if (!Array.isArray(data)) {
-          throw new Error('O arquivo deve conter um array de objetos');
-        }
-
-        const result = await importCollection(selectedCollection, data);
-
-        if ('error' in result) {
-          throw new Error(result.error);
-        }
-
-        await loadStats();
-        return result;
-      },
-      callback: () => {
-        if (collectionFileInputRef.current) {
-          collectionFileInputRef.current.value = '';
-        }
-      },
-      toastMessages: {
-        pending: 'Importando coleção...',
-        success: 'Coleção importada com sucesso!',
-        error: 'Erro ao importar coleção'
-      }
-    });
-  };
-
-  const handleDeleteProject = async () => {
-    setConfirmDialog({ ...confirmDialog, open: false });
-
-    await useAction({
-      action: async () => {
-        const result = await deleteProject();
-
-        if ('error' in result) {
-          throw new Error(result.error);
-        }
-
-        await loadStats();
-        return result;
-      },
-      toastMessages: {
-        pending: 'Deletando todos os dados...',
-        success: 'Todos os dados foram deletados!',
-        error: 'Erro ao deletar dados'
-      }
-    });
-  };
-
-  const handleDeleteCollection = async () => {
-    setConfirmDialog({ ...confirmDialog, open: false });
-
-    await useAction({
-      action: async () => {
-        const result = await deleteCollection(selectedCollection);
-
-        if ('error' in result) {
-          throw new Error(result.error);
-        }
-
-        await loadStats();
-        return result;
-      },
-      toastMessages: {
-        pending: 'Deletando coleção...',
-        success: 'Coleção deletada com sucesso!',
-        error: 'Erro ao deletar coleção'
-      }
-    });
-  };
-
-  const openDeleteProjectDialog = () => {
-    setConfirmDialog({
-      open: true,
-      title: 'Deletar Todos os Dados',
-      message: 'Esta ação é IRREVERSÍVEL! Todos os dados do projeto serão permanentemente deletados. Tem certeza?',
-      action: handleDeleteProject,
-      severity: 'error'
-    });
-  };
-
-  const openDeleteCollectionDialog = () => {
-    setConfirmDialog({
-      open: true,
-      title: 'Deletar Coleção',
-      message: `Esta ação deletará todos os dados da coleção "${selectedCollection}". Tem certeza?`,
-      action: handleDeleteCollection,
-      severity: 'error'
-    });
-  };
-
-  const handleBack = () => {
-    navigate('/home');
-  };
-
-  const collections = [
-    { value: 'transaction-entries', label: 'Entradas' },
-    { value: 'transaction-exits', label: 'Saídas' },
-    { value: 'members', label: 'Participantes' },
-    { value: 'events', label: 'Eventos' }
-  ];
-
-  if (loading && !stats) {
-    return <Loading message="Carregando estatísticas" />;
-  }
-
-  if (error) {
-    return <Errors title="Erro" message={error} />;
-  }
+  const confirmMessage =
+    pendingConfirm?.kind === "project"
+      ? "Apagar todos os dados do caixa, eventos e pessoas? Baixe um backup antes. Isso não pode ser desfeito."
+      : `Apagar todos os registros de "${pendingConfirm?.kind === "collection" ? pendingConfirm.label : ""}"? Isso não pode ser desfeito.`;
 
   return (
-    <Container>
-      <HeaderContainer>
-        <Typography variant="h5" fontWeight={600}>
-          Gerenciamento de Dados
-        </Typography>
-        <Button
-          variant="text"
-          startIcon={<ArrowBack />}
-          onClick={handleBack}
-        >
-          Voltar
+    <>
+      <PageHeader title="Dados" subtitle={`${totalDocuments} registros salvos no PocketRun`} />
+
+      <Section>
+        <ActionsGrid>
+          <ActionCard>
+            <Typography fontWeight={600}>Backup completo</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Baixa tudo em um arquivo JSON para guardar.
+            </Typography>
+            <Button variant="contained" startIcon={<FileDownloadOutlined />} onClick={handleExportProject}>
+              Baixar backup
+            </Button>
+          </ActionCard>
+          <ActionCard>
+            <Typography fontWeight={600}>Restaurar backup</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Adiciona os registros do arquivo. Não substitui o que já existe.
+            </Typography>
+            <Button variant="outlined" color="inherit" component="label" startIcon={<FileUploadOutlined />}>
+              Escolher arquivo
+              <input hidden type="file" accept="application/json,.json" onChange={handleImportFile} />
+            </Button>
+          </ActionCard>
+        </ActionsGrid>
+      </Section>
+
+      <Section aria-labelledby="collections-title">
+        <SectionHeader id="collections-title" title="Coleções" />
+        <ListCard>
+          {collections.map((collection) => (
+            <ListRow key={collection.name}>
+              <RowText>
+                <Typography fontWeight={500}>{collection.label}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {collection.count} registro{collection.count === 1 ? "" : "s"} · {collection.name}
+                </Typography>
+              </RowText>
+              <IconButton onClick={handleOpenMenu(collection)} aria-label={`Opções de ${collection.label}`} aria-haspopup="menu">
+                <MoreVert />
+              </IconButton>
+            </ListRow>
+          ))}
+        </ListCard>
+      </Section>
+
+      <DangerCard>
+        <div>
+          <Typography fontWeight={600} color="error.main">
+            Apagar tudo
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Remove todas as coleções do projeto. Sem volta.
+          </Typography>
+        </div>
+        <Button variant="outlined" color="error" onClick={handleAskDeleteAll} disabled={totalDocuments === 0}>
+          Apagar tudo
         </Button>
-      </HeaderContainer>
+      </DangerCard>
 
-      <StatsPanel>
-        <StatItem>
-          <Typography variant="body2" color="text.secondary">
-            Total
-          </Typography>
-          <Typography variant="h6" fontWeight={600}>
-            {stats?.totalTransactions || 0}
-          </Typography>
-        </StatItem>
-        <StatItem>
-          <Typography variant="body2" color="text.secondary">
-            Entradas
-          </Typography>
-          <Typography variant="h6" fontWeight={600} color="success.main">
-            {stats?.totalEntries || 0}
-          </Typography>
-        </StatItem>
-        <StatItem>
-          <Typography variant="body2" color="text.secondary">
-            Saídas
-          </Typography>
-          <Typography variant="h6" fontWeight={600} color="error.main">
-            {stats?.totalExits || 0}
-          </Typography>
-        </StatItem>
-        <StatItem>
-          <Typography variant="body2" color="text.secondary">
-            Coleções
-          </Typography>
-          <Typography variant="h6" fontWeight={600}>
-            {stats?.collectionsCount || 0}
-          </Typography>
-        </StatItem>
-      </StatsPanel>
-
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ActionCard>
-            <Typography variant="subtitle1" fontWeight={600}>
-              Exportar Projeto
-            </Typography>
-            <Button
-              variant="outlined"
-              color="success"
-              startIcon={<CloudDownload />}
-              onClick={handleExportProject}
-              fullWidth
-              size="small"
-            >
-              Exportar
-            </Button>
-          </ActionCard>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ActionCard>
-            <Typography variant="subtitle1" fontWeight={600}>
-              Importar Projeto
-            </Typography>
-            <input
-              ref={projectFileInputRef}
-              type="file"
-              accept=".json"
-              onChange={handleImportProject}
-              style={{ display: 'none' }}
-              id="import-project-file"
-            />
-            <FileInputLabel htmlFor="import-project-file">
-              <CloudUpload style={{ marginRight: '8px', fontSize: 18 }} />
-              Selecionar Arquivo
-            </FileInputLabel>
-          </ActionCard>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ActionCard>
-            <Typography variant="subtitle1" fontWeight={600}>
-              Exportar Coleção
-            </Typography>
-            <FormControl fullWidth size="small" sx={{ mb: 1 }}>
-              <InputLabel>Coleção</InputLabel>
-              <Select
-                value={selectedCollection}
-                onChange={(e) => setSelectedCollection(e.target.value)}
-                label="Coleção"
-              >
-                {collections.map((col) => (
-                  <MenuItem key={col.value} value={col.value}>
-                    {col.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button
-              variant="outlined"
-              color="warning"
-              startIcon={<CloudDownload />}
-              onClick={handleExportCollection}
-              fullWidth
-              size="small"
-            >
-              Exportar
-            </Button>
-          </ActionCard>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ActionCard>
-            <Typography variant="subtitle1" fontWeight={600}>
-              Importar Coleção
-            </Typography>
-            <FormControl fullWidth size="small" sx={{ mb: 1 }}>
-              <InputLabel>Coleção</InputLabel>
-              <Select
-                value={selectedCollection}
-                onChange={(e) => setSelectedCollection(e.target.value)}
-                label="Coleção"
-              >
-                {collections.map((col) => (
-                  <MenuItem key={col.value} value={col.value}>
-                    {col.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <input
-              ref={collectionFileInputRef}
-              type="file"
-              accept=".json"
-              onChange={handleImportCollection}
-              style={{ display: 'none' }}
-              id="import-collection-file"
-            />
-            <FileInputLabel htmlFor="import-collection-file">
-              <CloudUpload style={{ marginRight: '8px', fontSize: 18 }} />
-              Selecionar Arquivo
-            </FileInputLabel>
-          </ActionCard>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ActionCard>
-            <Typography variant="subtitle1" fontWeight={600}>
-              Deletar Coleção
-            </Typography>
-            <FormControl fullWidth size="small" sx={{ mb: 1 }}>
-              <InputLabel>Coleção</InputLabel>
-              <Select
-                value={selectedCollection}
-                onChange={(e) => setSelectedCollection(e.target.value)}
-                label="Coleção"
-              >
-                {collections.map((col) => (
-                  <MenuItem key={col.value} value={col.value}>
-                    {col.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button
-              variant="outlined"
-              color="error"
-              startIcon={<DeleteForever />}
-              onClick={openDeleteCollectionDialog}
-              fullWidth
-              size="small"
-            >
-              Deletar
-            </Button>
-          </ActionCard>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6 }}>
-          <ActionCard>
-            <Typography variant="subtitle1" fontWeight={600}>
-              Deletar Projeto
-            </Typography>
-            <Alert severity="error" sx={{ mb: 1, py: 0 }}>
-              Ação irreversível
-            </Alert>
-            <Button
-              variant="contained"
-              color="error"
-              startIcon={<DeleteForever />}
-              onClick={openDeleteProjectDialog}
-              fullWidth
-              size="small"
-            >
-              Deletar Tudo
-            </Button>
-          </ActionCard>
-        </Grid>
-      </Grid>
+      <Menu anchorEl={menu?.anchor} open={!!menu} onClose={() => setMenu(null)}>
+        <MenuItem onClick={handleMenuAction((collection) => handleExportCollection(collection.name, "json"))}>
+          <ListItemIcon>
+            <FileDownloadOutlined fontSize="small" />
+          </ListItemIcon>
+          Baixar JSON
+        </MenuItem>
+        <MenuItem onClick={handleMenuAction((collection) => handleExportCollection(collection.name, "csv"))}>
+          <ListItemIcon>
+            <TableChartOutlined fontSize="small" />
+          </ListItemIcon>
+          Baixar CSV
+        </MenuItem>
+        <MenuItem onClick={handleMenuAction(handleAskClearCollection)} sx={{ color: "error.main" }} disabled={menu?.collection.count === 0}>
+          <ListItemIcon>
+            <DeleteOutline fontSize="small" color="error" />
+          </ListItemIcon>
+          Limpar coleção
+        </MenuItem>
+      </Menu>
 
       <ConfirmDialog
-        open={confirmDialog.open}
-        title={confirmDialog.title}
-        message={confirmDialog.message}
-        onConfirm={confirmDialog.action}
-        onCancel={() => setConfirmDialog({ ...confirmDialog, open: false })}
-        confirmText="Sim, continuar"
-        cancelText="Cancelar"
-        severity={confirmDialog.severity}
+        open={!!pendingConfirm}
+        title={pendingConfirm?.kind === "project" ? "Apagar todos os dados" : "Limpar coleção"}
+        message={confirmMessage}
+        confirmText="Apagar"
+        onConfirm={handleConfirm}
+        onClose={handleCloseConfirm}
       />
-    </Container>
+    </>
   );
 };
 

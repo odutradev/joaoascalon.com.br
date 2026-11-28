@@ -1,49 +1,17 @@
 import { styled } from "@mui/material/styles";
-import { Box } from "@mui/material";
 
-export const Container = styled(Box)`
-  display: flex;
-  flex-direction: column;
-  max-width: 1000px;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: ${({ theme }) => theme.spacing(2)};
+export const SearchBar = styled("div")`
+  margin-bottom: ${({ theme }) => theme.spacing(1.5)};
 
   ${({ theme }) => theme.breakpoints.up("sm")} {
-    padding: ${({ theme }) => theme.spacing(3)};
+    max-width: 420px;
   }
 `;
 
-export const MemberList = styled("ul")`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing(1)};
-  margin-top: ${({ theme }) => theme.spacing(2)};
-  list-style: none;
-`;
-
-export const MemberRow = styled("li")`
-  background: ${({ theme }) => theme.palette.background.paper};
-  border-radius: ${({ theme }) => theme.shape.borderRadius}px;
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing(1)};
-  padding: ${({ theme }) => theme.spacing(1.5, 2)};
-  border: 1px solid ${({ theme }) => theme.palette.divider};
-`;
-
-export const MemberInfo = styled(Box)`
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-`;
-
-export const MemberDetails = styled(Box)`
+export const Details = styled("div")`
   display: flex;
   flex-wrap: wrap;
-  column-gap: ${({ theme }) => theme.spacing(2)};
-  row-gap: ${({ theme }) => theme.spacing(0.25)};
+  column-gap: ${({ theme }) => theme.spacing(1.5)};
   color: ${({ theme }) => theme.palette.text.secondary};
-  font-size: ${({ theme }) => theme.typography.body2.fontSize};
+  font-size: 0.875rem;
 `;

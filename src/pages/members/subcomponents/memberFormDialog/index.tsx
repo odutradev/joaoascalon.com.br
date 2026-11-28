@@ -12,7 +12,7 @@ import type { FieldErrors } from "@utils/functions/validation";
 
 const emptyForm: MemberFormState = { name: "", cpf: "", birthDate: "", scoutRegistration: "" };
 
-const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberFormDialogProps) => {
+const MemberFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: MemberFormDialogProps) => {
   const [form, setForm] = useState<MemberFormState>(emptyForm);
   const [errors, setErrors] = useState<FieldErrors<MemberFormState>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,8 +61,8 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberForm
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{isEditMode ? "Editar participante" : "Novo participante"}</DialogTitle>
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>{isEditMode ? "Editar pessoa" : "Nova pessoa"}</DialogTitle>
       <DialogContent>
         <FieldsGrid>
           <TextField
@@ -108,7 +108,12 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit }: MemberForm
         </FieldsGrid>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={isSubmitting}>
+        {onDelete && (
+          <Button color="error" onClick={onDelete} disabled={isSubmitting} sx={{ mr: "auto" }}>
+            Excluir
+          </Button>
+        )}
+        <Button color="inherit" onClick={onClose} disabled={isSubmitting}>
           Cancelar
         </Button>
         <Button onClick={handleSubmit} variant="contained" disabled={isSubmitting}>

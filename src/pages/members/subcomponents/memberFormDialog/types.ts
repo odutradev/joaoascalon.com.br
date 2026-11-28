@@ -6,6 +6,7 @@ export interface MemberFormDialogProps {
   initialValues?: Member;
   onClose: () => void;
   onSubmit: (data: MemberFormData) => Promise<void>;
+  onDelete?: () => void;
 }
 
 export interface MemberFormState {

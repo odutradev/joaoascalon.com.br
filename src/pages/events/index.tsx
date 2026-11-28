@@ -1,99 +1,59 @@
-import { Button, CardActionArea, Chip, LinearProgress, Typography, Box } from "@mui/material";
-import { Add, EventNote, Groups } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
+import { Button } from "@mui/material";
+import { Add, EventOutlined } from "@mui/icons-material";
 
 import EventFormDialog from "@components/eventFormDialog";
 import PageHeader from "@components/pageHeader";
 import EmptyState from "@components/emptyState";
+import EventCard from "@components/eventCard";
 import Errors from "@components/errors";
-import { formatCurrency, formatDate } from "@utils/functions/format";
 import EventsSkeleton from "./skeleton";
 import useEventsPage from "./hook";
-import { CardBody, Container, CountRow, EventCard, EventGrid } from "./styles";
+import { EventGrid } from "./styles";
 
 const EventsPage = () => {
-  const navigate = useNavigate();
-  const {
-    events,
-    isLoading,
-    error,
-    canEdit,
-    isFormOpen,
-    handleOpenForm,
-    handleCloseForm,
-    handleCreate,
-    handleOpenEvent
-  } = useEventsPage();
+  const { events, isLoading, error, canEdit, isFormOpen, loadEvents, handleOpenForm, handleCloseForm, handleCreate } =
+    useEventsPage();
 
-  if (isLoading && events.length === 0) return <EventsSkeleton />;
-  if (error) return <Errors title="Erro" message={error} />;
+  if (isLoading) return <EventsSkeleton />;
+  if (error) return <Errors message={error} onRetry={loadEvents} />;
 
   return (
-    <Container>
+    <>
       <PageHeader
         title="Eventos"
-        subtitle="Caixa de cada atividade: participantes, pagamentos e meta"
+        subtitle="Participantes, pagamentos e caixa de cada atividade"
         actions={
-          <>
-            <Button variant="outlined" startIcon={<Groups />} onClick={() => navigate("/members")}>
-              Participantes
+          canEdit && (
+            <Button variant="contained" startIcon={<Add />} onClick={handleOpenForm}>
+              Novo evento
             </Button>
-            {canEdit && (
-              <Button variant="contained" startIcon={<Add />} onClick={handleOpenForm}>
-                Novo evento
-              </Button>
-            )}
-          </>
+          )
         }
       />
 
       {events.length === 0 ? (
-        <EmptyState icon={EventNote} title="Nenhum evento criado" description="Crie um evento para controlar o caixa dele" />
+        <EmptyState
+          icon={EventOutlined}
+          title="Nenhum evento criado"
+          description="Crie um evento, puxe os participantes da lista geral e acompanhe quem já pagou."
+          action={
+            canEdit && (
+              <Button variant="outlined" startIcon={<Add />} onClick={handleOpenForm}>
+                Criar evento
+              </Button>
+            )
+          }
+        />
       ) : (
         <EventGrid>
           {events.map(({ record, summary }) => (
-            <EventCard key={record._id} elevation={0}>
-              <CardActionArea onClick={() => handleOpenEvent(record._id)} sx={{ height: "100%" }}>
-                <CardBody>
-                  <Box>
-                    <Typography variant="h6" component="h2" fontWeight={600} noWrap>
-                      {record.data.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatDate(record.data.date)} · {formatCurrency(record.data.pricePerPerson)} por pessoa
-                    </Typography>
-                  </Box>
-
-                  <Box>
-                    <Box display="flex" justifyContent="space-between" mb={0.5}>
-                      <Typography variant="body2">{formatCurrency(summary.raised)}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        meta {formatCurrency(record.data.goal)}
-                      </Typography>
-                    </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={Math.min(summary.goalProgress, 100)}
-                      color={summary.goalProgress >= 100 ? "success" : "primary"}
-                      aria-label={`Meta ${Math.round(summary.goalProgress)}% atingida`}
-                    />
-                  </Box>
-
-                  <CountRow>
-                    <Chip size="small" label={`${summary.participantsCount} participantes`} />
-                    <Chip size="small" color="success" variant="outlined" label={`${summary.paidCount} pagos`} />
-                    <Chip size="small" color="warning" variant="outlined" label={`${summary.pendingCount} pendentes`} />
-                    <Chip size="small" color="info" variant="outlined" label={`${summary.exemptCount} isentos`} />
-                  </CountRow>
-                </CardBody>
-              </CardActionArea>
-            </EventCard>
+            <EventCard key={record.id} record={record} summary={summary} />
           ))}
         </EventGrid>
       )}
 
       {canEdit && <EventFormDialog open={isFormOpen} onClose={handleCloseForm} onSubmit={handleCreate} />}
-    </Container>
+    </>
   );
 };
 
