@@ -1,4 +1,4 @@
-import { AccountBalanceWalletOutlined, EventOutlined, GroupsOutlined, HomeOutlined, StorageOutlined } from "@mui/icons-material";
+import { AccountBalanceWalletOutlined, EventOutlined, GroupsOutlined, HomeOutlined, PetsOutlined, StorageOutlined } from "@mui/icons-material";
 
 import type { SvgIconComponent } from "@mui/icons-material";
 import type { UserRole } from "@utils/constants/pins";
@@ -15,5 +15,6 @@ export const navigationItems: NavigationItem[] = [
   { label: "Caixa", path: "/cash-management", icon: AccountBalanceWalletOutlined },
   { label: "Eventos", path: "/events", icon: EventOutlined },
   { label: "Pessoas", path: "/members", icon: GroupsOutlined },
+  { label: "Mascote", path: "/mascote", icon: PetsOutlined },
   { label: "Dados", path: "/data-management", icon: StorageOutlined, requiredRole: "admin" }
 ];

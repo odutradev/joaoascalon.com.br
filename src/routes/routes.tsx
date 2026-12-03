@@ -6,6 +6,7 @@ const CashManagementPage = lazy(() => import("@pages/cashManagement"));
 const DataManagementPage = lazy(() => import("@pages/dataManagement"));
 const EventDetailsPage = lazy(() => import("@pages/eventDetails"));
 const MembersPage = lazy(() => import("@pages/members"));
+const MascotPage = lazy(() => import("@pages/mascot"));
 const NotFoundPage = lazy(() => import("@pages/notFound"));
 const EventsPage = lazy(() => import("@pages/events"));
 const SignInPage = lazy(() => import("@pages/signIn"));
@@ -23,5 +24,6 @@ export const privateRoutes: AppRoute[] = [
   { path: "/events", element: <EventsPage /> },
   { path: "/events/:eventId", element: <EventDetailsPage /> },
   { path: "/members", element: <MembersPage /> },
+  { path: "/mascote", element: <MascotPage /> },
   { path: "/data-management", element: <DataManagementPage />, requiredRole: "admin" }
 ];
