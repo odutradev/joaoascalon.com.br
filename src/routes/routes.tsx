@@ -8,11 +8,13 @@ const EventDetailsPage = lazy(() => import("@pages/eventDetails"));
 const MembersPage = lazy(() => import("@pages/members"));
 const MascotPage = lazy(() => import("@pages/mascot"));
 const NotFoundPage = lazy(() => import("@pages/notFound"));
+const WelcomePage = lazy(() => import("@pages/welcome"));
 const EventsPage = lazy(() => import("@pages/events"));
 const SignInPage = lazy(() => import("@pages/signIn"));
 const HomePage = lazy(() => import("@pages/home"));
 
 export const publicRoutes: AppRoute[] = [
+  { path: "/", element: <WelcomePage /> },
   { path: "/signin", element: <SignInPage /> },
   { path: "/not-found", element: <NotFoundPage /> }
 ];

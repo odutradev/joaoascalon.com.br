@@ -36,7 +36,6 @@ const Router = () => {
           ))}
         </Route>
 
-        <Route path="/" element={<Navigate to={auth.isAuthenticated ? "/home" : "/signin"} replace />} />
         <Route path="*" element={<Navigate to="/not-found" replace />} />
       </Routes>
     </BrowserRouter>
