@@ -12,7 +12,7 @@ const useSystemTheme = (): ThemeMode => {
       const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       updateSystem({ theme: isDark ? 'dark' : 'light', checkUserTheme: true });
     };
-  }, []);
+  }, [checkUserTheme, updateSystem]);
 
   useEffect(() => {
     const matchMedia = window.matchMedia('(prefers-color-scheme: dark)')
