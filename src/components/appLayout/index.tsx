@@ -5,6 +5,7 @@ import { DarkModeOutlined, LightModeOutlined, Logout, MoreHoriz } from "@mui/ico
 
 import { navigationItems } from "@assets/data/navigation";
 import defaultConfig from "@assets/config/default";
+import Mascot from "@components/mascot";
 import useSystemStore from "@stores/system";
 import useAuthStore from "@stores/auth";
 import {
@@ -61,7 +62,7 @@ const AppLayout = () => {
       <Sidebar aria-label="Menu lateral">
         <Brand>
           <BrandMark aria-hidden>
-            <img src="/images/icon.svg" alt="" width={32} height={32} />
+            <Mascot variant="badge" size={32} decorative />
           </BrandMark>
           <div>
             <Typography fontWeight={700} lineHeight={1.2}>
@@ -100,7 +101,7 @@ const AppLayout = () => {
         <MobileTopBar>
           <Brand>
             <BrandMark aria-hidden>
-              <img src="/images/icon.svg" alt="" width={28} height={28} />
+              <Mascot variant="badge" size={28} decorative />
             </BrandMark>
             <Typography fontWeight={700}>{defaultConfig.title}</Typography>
           </Brand>

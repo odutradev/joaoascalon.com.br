@@ -5,6 +5,7 @@ import { Typography } from "@mui/material";
 import defaultConfig from "@assets/config/default";
 import { validatePin } from "@utils/constants/pins";
 import PinInput from "@components/pinInput";
+import Mascot from "@components/mascot";
 import useAuthStore from "@stores/auth";
 import { Card, Container, Footer } from "./styles";
 
@@ -28,7 +29,7 @@ const SignIn = () => {
   return (
     <Container>
       <Card>
-        <img src="/images/icon.svg" alt="" width={56} height={56} />
+        <Mascot variant="badge" size={72} decorative />
         <div>
           <Typography variant="h4" component="h1" textAlign="center">
             {defaultConfig.title}
