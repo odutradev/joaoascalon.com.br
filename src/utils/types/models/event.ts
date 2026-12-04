@@ -4,6 +4,18 @@ export type ParticipantStatus = "pending" | "paid" | "exempt";
 
 export type EventTransactionType = "entry" | "exit";
 
+export type EventStatus = "fundraising" | "running" | "closing" | "closed";
+
+export type EventClosureMode = "cash" | "distribute" | "none";
+
+export interface EventClosure {
+  mode: EventClosureMode;
+  amount: number;
+  closedAt: string;
+  recipientsCount?: number;
+  amountPerRecipient?: number;
+}
+
 export interface EventParticipant {
   memberId: string;
   externalName?: string;
@@ -26,6 +38,8 @@ export interface ScoutEvent {
   date: string;
   pricePerPerson: number;
   goal: number;
+  status?: EventStatus;
+  closure?: EventClosure;
   participants: EventParticipant[];
   transactions: EventTransaction[];
 }

@@ -47,7 +47,7 @@ const useEventsPage = (): UseEventsPage => {
 
   const handleCreate = async (data: EventFormData) => {
     await runAction({
-      action: async () => await createEvent({ ...data, participants: [], transactions: [] }),
+      action: async () => await createEvent({ ...data, status: "fundraising", participants: [], transactions: [] }),
       toastMessages: {
         pending: "Criando evento...",
         success: "Evento criado",
