@@ -101,6 +101,14 @@ export const createAppTheme = (mode: PaletteMode): Theme => {
             borderRadius: 10,
             backgroundColor: colors.paper,
             "& .MuiOutlinedInput-notchedOutline": { borderColor: colors.divider }
+          },
+          input: {
+            "&:-webkit-autofill": {
+              WebkitBoxShadow: `0 0 0 100px ${colors.paper} inset`,
+              WebkitTextFillColor: colors.text,
+              caretColor: colors.text,
+              borderRadius: "inherit"
+            }
           }
         }
       },
