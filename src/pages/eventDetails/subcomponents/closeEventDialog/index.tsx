@@ -29,7 +29,7 @@ const CloseEventDialog = ({ open, onClose }: CloseEventDialogProps) => {
     {
       value: "cash" as const,
       title: "Enviar para o caixa",
-      description: `Entra ${formatCurrency(balance)} como entrada no Caixa do grupo.`,
+      description: `Envia ${formatCurrency(balance)} para o caixa como entrada.`,
       isDisabled: false
     },
     {
