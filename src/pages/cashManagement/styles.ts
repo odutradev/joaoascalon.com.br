@@ -25,7 +25,7 @@ export const MonthSwitcher = styled("div")`
 export const MobileFab = styled("div")`
   position: fixed;
   right: ${({ theme }) => theme.spacing(2)};
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(${({ theme }) => theme.spacing(10)} + env(safe-area-inset-bottom));
   z-index: ${({ theme }) => theme.zIndex.speedDial};
 
   ${({ theme }) => theme.breakpoints.up("sm")} {

@@ -139,7 +139,7 @@ export const BottomNavLink = styled(NavLink)`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: ${({ theme }) => theme.spacing(0.25)};
   padding: ${({ theme }) => theme.spacing(0.75, 0)};
   border-radius: 10px;
   color: ${({ theme }) => theme.palette.text.secondary};

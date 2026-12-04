@@ -13,7 +13,7 @@ export const RowActions = styled("div")`
   justify-content: space-between;
   gap: ${({ theme }) => theme.spacing(0.5)};
   width: 100%;
-  padding-left: 48px;
+  padding-left: ${({ theme }) => theme.spacing(6)};
 
   ${({ theme }) => theme.breakpoints.up("sm")} {
     width: auto;
