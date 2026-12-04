@@ -43,6 +43,7 @@ const EventStatusMenu = ({ onCloseEvent }: EventStatusMenuProps) => {
     <>
       <Button
         variant="outlined"
+        size="small"
         color={current?.color === "default" ? "inherit" : current?.color}
         endIcon={<ExpandMore />}
         onClick={(event) => setAnchor(event.currentTarget)}

@@ -17,7 +17,7 @@ import CloseEventDialog from "./subcomponents/closeEventDialog";
 import EventDetailsSkeleton from "./skeleton";
 import useEventDetailsStore from "./hook/store";
 import useEventDetailsPage from "./hook";
-import { EventInfo, TabsBar } from "./styles";
+import { EventInfo, InfoRow, TabsBar } from "./styles";
 
 import type { EventFormData } from "@utils/validations/event";
 
@@ -62,26 +62,26 @@ const EventDetailsPage = () => {
         backTo="/events"
         backLabel="Voltar para eventos"
         actions={
-          <>
-            <EventStatusMenu onCloseEvent={() => setIsCloseOpen(true)} />
-            {canEdit && (
-              <Tooltip title="Editar evento">
-                <IconButton onClick={() => setIsEditOpen(true)} aria-label="Editar evento">
-                  <EditOutlined />
-                </IconButton>
-              </Tooltip>
-            )}
-          </>
+          canEdit && (
+            <Tooltip title="Editar evento">
+              <IconButton onClick={() => setIsEditOpen(true)} aria-label="Editar evento">
+                <EditOutlined />
+              </IconButton>
+            </Tooltip>
+          )
         }
       />
 
-      <EventInfo>{info}</EventInfo>
+      <InfoRow>
+        <EventInfo>{info}</EventInfo>
+        <EventStatusMenu onCloseEvent={() => setIsCloseOpen(true)} />
+      </InfoRow>
 
       <SummarySection />
 
       <TabsBar>
         <Tabs value={tab} onChange={(_, value: DetailsTab) => setTab(value)} variant="fullWidth" aria-label="Seções do evento">
-          <Tab value="participants" label={`Participantes · ${summary.participantsCount}`} id="tab-participants" aria-controls="panel-participants" />
+          <Tab value="participants" label="Participantes" id="tab-participants" aria-controls="panel-participants" />
           <Tab value="cashbox" label="Caixa" id="tab-cashbox" aria-controls="panel-cashbox" />
           <Tab value="activity" label="Ações" id="tab-activity" aria-controls="panel-activity" />
         </Tabs>
