@@ -71,3 +71,9 @@ export const getInitials = (name: string): string =>
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+
+export const formatDateTime = (iso: string): string => {
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return `${date.toLocaleDateString("pt-BR")} às ${time}`;
+};

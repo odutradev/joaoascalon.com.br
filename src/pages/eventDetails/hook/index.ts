@@ -6,9 +6,11 @@ import { deleteEvent, getEventById, updateEvent } from "@actions/events";
 import { createTransaction, deleteTransactionById } from "@actions/transactions";
 import { eventStatusOptions } from "@assets/data/eventStatus";
 import { getEventStatus, splitAmount } from "@utils/functions/eventStatus";
+import { addActivity } from "@utils/functions/eventActivity";
+import { createId } from "@utils/functions/id";
 import { buildCsv, downloadFile, slugify } from "@utils/functions/download";
 import { getEventSummary } from "@utils/functions/eventSummary";
-import { formatDate, todayInputValue } from "@utils/functions/format";
+import { formatCurrency, formatDate, todayInputValue } from "@utils/functions/format";
 import { formatCpf } from "@utils/functions/cpf";
 import { getAllMembers } from "@actions/members";
 import useEventDetailsStore from "./store";
@@ -18,7 +20,14 @@ import useAuthStore from "@stores/auth";
 
 import type { ExportMode, ParticipantRow, UseEventDetailsPage } from "./types";
 import type { EventFormData, EventTransactionFormData } from "@utils/validations/event";
-import type { EventClosure, EventClosureMode, EventStatus, ParticipantStatus, ScoutEvent } from "@utils/types/models/event";
+import type {
+  EventActivityInput,
+  EventClosure,
+  EventClosureMode,
+  EventStatus,
+  ParticipantStatus,
+  ScoutEvent
+} from "@utils/types/models/event";
 import type { ToastMessages } from "@hooks/useAction/types";
 
 const csvHeader = ["Nome", "CPF", "Data de nascimento", "Registro escoteiro", "Situação"];
@@ -30,11 +39,6 @@ const toCsvRow = (row: ParticipantRow): string[] => [
   row.member?.data.scoutRegistration ?? "",
   participantStatusLabels[row.status]
 ];
-
-const createId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 const useEventDetailsPage = (): UseEventDetailsPage => {
   const navigate = useNavigate();
@@ -85,10 +89,19 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
       .sort((a, b) => a.data.name.localeCompare(b.data.name, "pt-BR"));
   }, [event, members]);
 
-  const saveEvent = async (buildNext: (current: ScoutEvent) => ScoutEvent, toastMessages: Partial<ToastMessages>) => {
+  const getParticipantName = (current: ScoutEvent, memberId: string) => {
+    const participant = current.participants.find((item) => item.memberId === memberId);
+    return members.find((member) => member.id === memberId)?.data.name ?? participant?.externalName ?? "Participante";
+  };
+
+  const saveEvent = async (
+    buildNext: (current: ScoutEvent) => ScoutEvent,
+    toastMessages: Partial<ToastMessages>,
+    buildActivity: (current: ScoutEvent) => EventActivityInput
+  ) => {
     const current = useEventDetailsStore.getState().event;
     if (!current) return;
-    const next = buildNext(current.data);
+    const next = addActivity(buildNext(current.data), buildActivity(current.data));
     setEvent({ ...current, data: next });
     await runAction({
       action: async () => await updateEvent(current.id, next),
@@ -101,7 +114,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
       pending: "Salvando evento...",
       success: "Evento atualizado",
       error: "Erro ao salvar evento"
-    });
+    }, () => ({ type: "info", description: "Dados do evento editados" }));
   };
 
   const handleDeleteEvent = () => {
@@ -130,7 +143,14 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
         pending: "Adicionando participantes...",
         success: memberIds.length === 1 ? "Participante adicionado" : `${memberIds.length} participantes adicionados`,
         error: "Erro ao adicionar participantes"
-      }
+      },
+      (current) => ({
+        type: "participants",
+        description:
+          memberIds.length === 1
+            ? `${getParticipantName(current, memberIds[0] ?? "")} adicionado`
+            : `${memberIds.length} participantes adicionados`
+      })
     );
   };
 
@@ -140,7 +160,8 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
         ...current,
         participants: [...current.participants, { memberId: createId(), externalName: name, status: "pending" }]
       }),
-      { pending: "Adicionando participante...", success: "Participante externo adicionado", error: "Erro ao adicionar participante" }
+      { pending: "Adicionando participante...", success: "Participante externo adicionado", error: "Erro ao adicionar participante" },
+      () => ({ type: "participants", description: `${name} adicionado como externo` })
     );
   };
 
@@ -150,7 +171,8 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
         ...current,
         participants: current.participants.filter((participant) => participant.memberId !== memberId)
       }),
-      { pending: "Removendo participante...", success: "Participante removido", error: "Erro ao remover participante" }
+      { pending: "Removendo participante...", success: "Participante removido", error: "Erro ao remover participante" },
+      (current) => ({ type: "participants", description: `${getParticipantName(current, memberId)} removido` })
     );
   };
 
@@ -169,7 +191,11 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
             : participant
         )
       }),
-      { pending: "Salvando...", success: `Marcado como ${participantStatusLabels[status].toLowerCase()}`, error: "Erro ao salvar" }
+      { pending: "Salvando...", success: `Marcado como ${participantStatusLabels[status].toLowerCase()}`, error: "Erro ao salvar" },
+      (current) => ({
+        type: "payment",
+        description: `${getParticipantName(current, memberId)} marcado como ${participantStatusLabels[status].toLowerCase()}`
+      })
     );
   };
 
@@ -185,7 +211,13 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
         pending: "Salvando...",
         success: transactionId ? "Movimentação atualizada" : data.type === "entry" ? "Entrada lançada" : "Saída lançada",
         error: "Erro ao salvar"
-      }
+      },
+      () => ({
+        type: "cashbox",
+        description: transactionId
+          ? `Movimentação "${data.title}" editada`
+          : `${data.type === "entry" ? "Entrada" : "Saída"} "${data.title}" de ${formatCurrency(data.amount)} lançada`
+      })
     );
   };
 
@@ -195,7 +227,11 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
         ...current,
         transactions: current.transactions.filter((transaction) => transaction.id !== transactionId)
       }),
-      { pending: "Excluindo...", success: "Movimentação excluída", error: "Erro ao excluir" }
+      { pending: "Excluindo...", success: "Movimentação excluída", error: "Erro ao excluir" },
+      (current) => ({
+        type: "cashbox",
+        description: `Movimentação "${current.transactions.find((transaction) => transaction.id === transactionId)?.title ?? ""}" excluída`
+      })
     );
   };
 
@@ -205,7 +241,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
       pending: "Salvando...",
       success: `Evento em ${label.toLowerCase()}`,
       error: "Erro ao alterar a situação"
-    });
+    }, () => ({ type: "status", description: `Situação alterada para ${label}` }));
   };
 
   const handleCloseEvent = async (mode: EventClosureMode) => {
@@ -240,7 +276,15 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
             }
           ]
         : [];
-      return { ...event.data, status: "closed", closure, transactions: [...event.data.transactions, ...closingTransactions] };
+      const closedDescription = {
+        cash: `Evento encerrado · ${formatCurrency(amount)} enviado ao caixa`,
+        distribute: `Evento encerrado · ${formatCurrency(amount)} distribuído entre ${summary.paidCount} participantes`,
+        none: "Evento encerrado sem saldo restante"
+      }[closureMode];
+      return addActivity(
+        { ...event.data, status: "closed", closure, transactions: [...event.data.transactions, ...closingTransactions] },
+        { type: "closed", description: closedDescription }
+      );
     };
 
     let next = buildNext();
@@ -271,11 +315,14 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
   const handleReopenEvent = async () => {
     if (!event) return;
     const { closure, ...rest } = event.data;
-    const next: ScoutEvent = {
-      ...rest,
-      status: "closing",
-      transactions: rest.transactions.filter((transaction) => transaction.id !== closure?.eventTransactionId)
-    };
+    const next = addActivity(
+      {
+        ...rest,
+        status: "closing",
+        transactions: rest.transactions.filter((transaction) => transaction.id !== closure?.eventTransactionId)
+      },
+      { type: "reopened", description: "Evento reaberto para ajustes" }
+    );
     await runAction({
       action: async () => {
         if (closure?.cashTransactionId) await deleteTransactionById("entry", closure.cashTransactionId);

@@ -6,6 +6,17 @@ export type EventTransactionType = "entry" | "exit";
 
 export type EventStatus = "fundraising" | "running" | "closing" | "closed";
 
+export type EventActivityType = "info" | "status" | "closed" | "reopened" | "participants" | "payment" | "cashbox";
+
+export interface EventActivity {
+  id: string;
+  type: EventActivityType;
+  description: string;
+  at: string;
+}
+
+export type EventActivityInput = Pick<EventActivity, "type" | "description">;
+
 export type EventClosureMode = "cash" | "distribute" | "none";
 
 export interface EventClosure {
@@ -42,6 +53,7 @@ export interface ScoutEvent {
   goal: number;
   status?: EventStatus;
   closure?: EventClosure;
+  history?: EventActivity[];
   participants: EventParticipant[];
   transactions: EventTransaction[];
 }
