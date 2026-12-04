@@ -11,7 +11,6 @@
 
 
 
-    <!-- Camisa -->
     <g id="shirt">
       <defs>
         <clipPath id="shirt-clip"><path d="M126 222 C150 218 250 218 274 222 C304 226 330 250 342 290 Q318 304 292 306 L294 312 L306 340 L94 340 L106 312 L108 306 Q82 304 58 290 C70 250 96 226 126 222 Z"/></clipPath>
@@ -19,14 +18,12 @@
         <clipPath id="sleeve-right-clip"><path d="M274 222 C304 226 330 250 342 290 Q318 304 289 306 Q273 262 274 222 Z"/></clipPath>
         <g id="shirt-fill">
           <path d="M126 222 C150 218 250 218 274 222 C304 226 330 250 342 290 Q318 304 292 306 L294 312 L306 340 L94 340 L106 312 L108 306 Q82 304 58 290 C70 250 96 226 126 222 Z" fill="#7598DA"/>
-          <!-- sombra da barra -->
           <path d="M90 342 L310 342 L310 334 L90 334 Z" fill="#5F82C6"/>
         </g>
       </defs>
       <g clip-path="url(#shirt-clip)"><use href="#shirt-fill"/></g>
       <path id="shirt-body" d="M126 222 C150 218 250 218 274 222 C304 226 330 250 342 290 Q318 304 292 306 L294 312 L306 340 L94 340 L106 312 L108 306 Q82 304 58 290 C70 250 96 226 126 222 Z" fill="none" stroke="#2A1F1A" stroke-width="4"/>
       <path d="M200 258 L200 330" stroke="#5576B8" stroke-width="3" fill="none"/>
-      <!-- braços (na frente do tronco, saindo das mangas) -->
       <g id="arm-left">
         <g transform="rotate(12 85 290)">
           <clipPath id="arm-left-clip"><rect x="58" y="268" width="54" height="108" rx="27"/></clipPath>
@@ -41,7 +38,6 @@
           <rect x="288" y="268" width="54" height="108" rx="27" fill="none" stroke="#2A1F1A" stroke-width="4"/>
         </g>
       </g>
-      <!-- mangas: mesmo preenchimento da camisa por cima dos braços; o contorno repete o da camisa -->
       <g id="sleeve-left">
         <g clip-path="url(#sleeve-left-clip)"><use href="#shirt-fill"/><path d="M56 292 Q82 304 111 306 L111.5 297 Q86 296 62 284 Z" fill="#5F82C6"/></g>
         <path d="M126 222 C96 226 70 250 58 290 Q82 304 111 306" fill="none" stroke="#2A1F1A" stroke-width="4" stroke-linecap="butt"/>
@@ -52,13 +48,11 @@
         <path d="M274 222 C304 226 330 250 342 290 Q318 304 289 306" fill="none" stroke="#2A1F1A" stroke-width="4" stroke-linecap="butt"/>
         <path d="M276 234 Q282 266 286 290" fill="none" stroke="#5576B8" stroke-width="2.5"/>
       </g>
-      <!-- gola -->
       <path d="M146 226 L194 238 L172 262 Z" fill="#8AABE6" stroke="#2A1F1A" stroke-width="3"/>
       <path d="M254 226 L206 238 L228 262 Z" fill="#8AABE6" stroke="#2A1F1A" stroke-width="3"/>
       <circle cx="200" cy="250" r="6" fill="#F1EEE6" stroke="#2A1F1A" stroke-width="2"/>
     </g>
 
-    <!-- Lenço roxo -->
     <g id="scarf" fill="none">
       <mask id="scarf-mask" maskUnits="userSpaceOnUse" x="80" y="160" width="240" height="200">
         <path d="M150 206 C112 214 152 296 200 320 C248 296 288 214 250 206" stroke="#FFF" stroke-width="27"/>
@@ -72,7 +66,6 @@
       </g>
     </g>
 
-    <!-- Arganel de couro -->
     <g id="woggle" transform="translate(150.7 271.8) rotate(58.3)">
       <path id="woggle-body" d="M-22 -15.25 Q-25 0 -22 15.25 L22 15.25 Q19 0 22 -15.25 Z" fill="#B9733F" stroke="#2A1F1A" stroke-width="3.5"/>
       <g id="woggle-mark" fill="none" stroke="#2B1A10" stroke-linecap="butt">
@@ -87,7 +80,6 @@
       </g>
     </g>
 
-    <!-- Cabeça -->
     <g id="head">
       <g id="ear-left">
         <clipPath id="ear-left-clip"><circle cx="110" cy="68" r="27"/></clipPath>
@@ -118,7 +110,6 @@
         <path id="mouth" d="M200 180 L200 194 M184 193 Q192 203 200 194 Q208 203 216 193" fill="none" stroke="#4A3424" stroke-width="3"/>
       </g>
 
-      <!-- Boné -->
       <g id="cap">
         <path id="brim-shadow" d="M118 124 Q200 142 282 124 Q200 152 118 124 Z" fill="#8F6B3E" opacity=".45"/>
         <clipPath id="crown-clip"><path d="M108 118 C100 76 132 40 200 38 C268 40 300 76 292 118 Q200 102 108 118 Z"/></clipPath>
