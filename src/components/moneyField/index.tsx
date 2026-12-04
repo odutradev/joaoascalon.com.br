@@ -1,12 +1,14 @@
-import { InputAdornment, TextField } from "@mui/material";
+import { InputAdornment } from "@mui/material";
 
 import { maskMoneyInput } from "@utils/functions/money";
+import { Field } from "./styles";
 
 import type { MoneyFieldProps } from "./types";
 
-const MoneyField = ({ value, onChange, slotProps, ...props }: MoneyFieldProps) => (
-  <TextField
+const MoneyField = ({ value, isLarge = false, onChange, slotProps, ...props }: MoneyFieldProps) => (
+  <Field
     {...props}
+    $isLarge={isLarge}
     value={value}
     onChange={(event) => onChange(maskMoneyInput(event.target.value))}
     placeholder="0,00"

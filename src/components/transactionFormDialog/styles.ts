@@ -1,21 +1,11 @@
 import { styled } from "@mui/material/styles";
 import { Button, FormControlLabel } from "@mui/material";
 
-import MoneyField from "@components/moneyField";
-
 export const Fields = styled("div")`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing(2)};
   padding-top: ${({ theme }) => theme.spacing(1)};
-`;
-
-export const AmountField = styled(MoneyField)`
-  & input {
-    font-size: 1.75rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
 `;
 
 export const Row = styled("div")`

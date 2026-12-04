@@ -22,7 +22,8 @@ import { formatMoneyInput, parseMoneyInput } from "@utils/functions/money";
 import CategorySelect from "@components/categorySelect";
 import useCategories from "@hooks/useCategories";
 import runAction from "@hooks/useAction";
-import { AmountField, DetailsToggle, Fields, Row, StatusField } from "./styles";
+import MoneyField from "@components/moneyField";
+import { DetailsToggle, Fields, Row, StatusField } from "./styles";
 
 import type { TransactionFormDialogProps, TransactionFormState } from "./types";
 import type { Transaction, TransactionType } from "@utils/types/models/transaction";
@@ -155,8 +156,9 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
               </ToggleButtonGroup>
             )}
 
-            <AmountField
+            <MoneyField
               label="Valor"
+              isLarge
               value={form.amount}
               onChange={(amount) => updateField("amount", amount)}
               error={!!errors.amount}
