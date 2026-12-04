@@ -122,6 +122,7 @@ export const MobileTopBar = styled("header")`
   align-items: center;
   justify-content: space-between;
   padding: ${({ theme }) => theme.spacing(1, 1, 1, 2)};
+  padding-top: calc(${({ theme }) => theme.spacing(1)} + env(safe-area-inset-top));
   background: ${({ theme }) => alpha(theme.palette.background.default, 0.85)};
   backdrop-filter: blur(12px);
   border-bottom: 1px solid ${({ theme }) => theme.palette.divider};

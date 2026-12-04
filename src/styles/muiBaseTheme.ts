@@ -68,6 +68,7 @@ export const createAppTheme = (mode: PaletteMode): Theme => {
           body: {
             backgroundColor: colors.background,
             WebkitFontSmoothing: "antialiased",
+            WebkitTapHighlightColor: "transparent",
             fontFeatureSettings: '"tnum" 1, "cv11" 1'
           },
           "*": { scrollbarWidth: "thin", scrollbarColor: `${colors.divider} transparent` },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { IconButton, ListItemIcon, Menu, MenuItem, Typography } from "@mui/material";
-import { DarkModeOutlined, LightModeOutlined, Logout, MoreHoriz } from "@mui/icons-material";
+import { Alert, IconButton, ListItemIcon, Menu, MenuItem, Typography } from "@mui/material";
+import { DarkModeOutlined, InstallMobileOutlined, LightModeOutlined, Logout, MoreHoriz } from "@mui/icons-material";
 
 import { navigationItems } from "@assets/data/navigation";
 import defaultConfig from "@assets/config/default";
@@ -9,6 +9,9 @@ import Mascot from "@components/mascot";
 import useSystemStore from "@stores/system";
 import useAuthStore from "@stores/auth";
 import useCategories from "@hooks/useCategories";
+import usePwaInstall from "@hooks/usePwaInstall";
+import useOnlineStatus from "@hooks/useOnlineStatus";
+import InstallGuideDialog from "@components/installGuideDialog";
 import {
   BottomNav,
   BottomNavLink,
@@ -36,6 +39,8 @@ const AppLayout = () => {
   const updateSystem = useSystemStore((store) => store.updateSystem);
 
   const { loadCategories } = useCategories();
+  const { canInstall, isGuideOpen, handleInstall, handleCloseGuide } = usePwaInstall();
+  const isOnline = useOnlineStatus();
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
@@ -57,6 +62,11 @@ const AppLayout = () => {
   };
 
   const handleOpenMenu = (event: MouseEvent<HTMLElement>) => setMenuAnchor(event.currentTarget);
+
+  const handleMenuInstall = () => {
+    setMenuAnchor(null);
+    handleInstall();
+  };
 
   const handleMenuNavigate = (path: string) => {
     setMenuAnchor(null);
@@ -100,6 +110,12 @@ const AppLayout = () => {
         </SidebarNav>
 
         <SidebarFooter>
+          {canInstall && (
+            <SidebarAction type="button" onClick={handleInstall}>
+              <InstallMobileOutlined fontSize="small" />
+              Instalar app
+            </SidebarAction>
+          )}
           <SidebarAction type="button" onClick={handleToggleTheme}>
             {themeIcon}
             {themeLabel}
@@ -125,6 +141,11 @@ const AppLayout = () => {
         </MobileTopBar>
 
         <Content>
+          {!isOnline && (
+            <Alert severity="warning" variant="outlined" sx={{ mb: 2.5 }}>
+              Você está offline. Os dados mostrados podem estar desatualizados e as alterações não serão salvas.
+            </Alert>
+          )}
           <Outlet />
         </Content>
       </Main>
@@ -156,6 +177,14 @@ const AppLayout = () => {
             {label}
           </MenuItem>
         ))}
+        {canInstall && (
+          <MenuItem onClick={handleMenuInstall}>
+            <ListItemIcon>
+              <InstallMobileOutlined fontSize="small" />
+            </ListItemIcon>
+            Instalar app
+          </MenuItem>
+        )}
         <MenuItem onClick={handleToggleTheme}>
           <ListItemIcon>{themeIcon}</ListItemIcon>
           {themeLabel}
@@ -167,6 +196,8 @@ const AppLayout = () => {
           Sair
         </MenuItem>
       </Menu>
+
+      <InstallGuideDialog open={isGuideOpen} onClose={handleCloseGuide} />
     </Root>
   );
 };
