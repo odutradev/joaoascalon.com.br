@@ -14,7 +14,7 @@ export const Container = styled("div", {
 
   ${({ $featured }) => ($featured ? `${featuredSelector[$featured]} { grid-column: 1 / -1; }` : "")}
 
-  ${({ theme, $columns }) => theme.breakpoints.up($columns === 4 ? "md" : "sm")} {
+  ${({ theme, $columns }) => theme.breakpoints.up($columns >= 4 ? "md" : "sm")} {
     grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
 
     ${({ $featured }) => ($featured ? `${featuredSelector[$featured]} { grid-column: auto; }` : "")}
