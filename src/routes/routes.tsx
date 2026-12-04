@@ -26,7 +26,7 @@ export const privateRoutes: AppRoute[] = [
   { path: "/events", element: <EventsPage /> },
   { path: "/events/:eventId", element: <EventDetailsPage /> },
   { path: "/members", element: <MembersPage /> },
-  { path: "/mascote", element: <MascotPage /> },
+  { path: "/id", element: <MascotPage /> },
   { path: "/categories", element: <CategoriesPage />, requiredRole: "admin" },
   { path: "/data-management", element: <DataManagementPage />, requiredRole: "admin" }
 ];
