@@ -10,6 +10,7 @@ import Errors from "@components/errors";
 import { formatCurrency, formatDate } from "@utils/functions/format";
 import ParticipantsSection from "./sections/participants";
 import CashboxSection from "./sections/cashbox";
+import ActivitySection from "./sections/activity";
 import SummarySection from "./sections/summary";
 import EventStatusMenu from "./subcomponents/eventStatusMenu";
 import CloseEventDialog from "./subcomponents/closeEventDialog";
@@ -20,7 +21,7 @@ import { EventInfo, TabsBar } from "./styles";
 
 import type { EventFormData } from "@utils/validations/event";
 
-type DetailsTab = "participants" | "cashbox";
+type DetailsTab = "participants" | "cashbox" | "activity";
 
 const EventDetailsPage = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -82,11 +83,14 @@ const EventDetailsPage = () => {
         <Tabs value={tab} onChange={(_, value: DetailsTab) => setTab(value)} variant="fullWidth" aria-label="Seções do evento">
           <Tab value="participants" label={`Participantes · ${summary.participantsCount}`} id="tab-participants" aria-controls="panel-participants" />
           <Tab value="cashbox" label="Caixa" id="tab-cashbox" aria-controls="panel-cashbox" />
+          <Tab value="activity" label="Ações" id="tab-activity" aria-controls="panel-activity" />
         </Tabs>
       </TabsBar>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === "participants" ? <ParticipantsSection /> : <CashboxSection />}
+        {tab === "participants" && <ParticipantsSection />}
+        {tab === "cashbox" && <CashboxSection />}
+        {tab === "activity" && <ActivitySection />}
       </div>
 
       {canEdit && (
