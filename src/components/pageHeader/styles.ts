@@ -2,25 +2,31 @@ import { styled } from "@mui/material/styles";
 
 export const Container = styled("header")`
   display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing(0.5)};
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing(1)};
+  min-height: 48px;
   margin-bottom: ${({ theme }) => theme.spacing(3)};
 `;
 
-export const TitleRow = styled("div")`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing(2)};
+export const Title = styled("h1")`
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   ${({ theme }) => theme.breakpoints.up("sm")} {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
+    font-size: 1.5rem;
   }
 `;
 
 export const Actions = styled("div")`
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
   gap: ${({ theme }) => theme.spacing(1)};
 `;
