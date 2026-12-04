@@ -6,7 +6,8 @@ const fontFamily = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-
 
 const palettes = {
   light: {
-    primary: "#2F6FEB",
+    primary: "#6A2785",
+    primaryContrast: "#FFFFFF",
     background: "#F6F7F9",
     paper: "#FFFFFF",
     divider: "#E5E7EB",
@@ -18,7 +19,8 @@ const palettes = {
     info: "#0E86A8"
   },
   dark: {
-    primary: "#5B8DEF",
+    primary: "#A56CC1",
+    primaryContrast: "#0E0F12",
     background: "#0E0F12",
     paper: "#16181C",
     divider: "#262931",
@@ -37,7 +39,7 @@ export const createAppTheme = (mode: PaletteMode): Theme => {
   return createTheme({
     palette: {
       mode,
-      primary: { main: colors.primary },
+      primary: { main: colors.primary, contrastText: colors.primaryContrast },
       success: { main: colors.success },
       error: { main: colors.error },
       warning: { main: colors.warning },
