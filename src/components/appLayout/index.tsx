@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { IconButton, ListItemIcon, Menu, MenuItem, Tooltip, Typography } from "@mui/material";
 import { DarkModeOutlined, LightModeOutlined, Logout, MoreHoriz } from "@mui/icons-material";
@@ -8,6 +8,7 @@ import defaultConfig from "@assets/config/default";
 import Mascot from "@components/mascot";
 import useSystemStore from "@stores/system";
 import useAuthStore from "@stores/auth";
+import useCategories from "@hooks/useCategories";
 import {
   BottomNav,
   BottomNavLink,
@@ -32,7 +33,13 @@ const AppLayout = () => {
   const theme = useSystemStore((store) => store.system.theme);
   const updateSystem = useSystemStore((store) => store.updateSystem);
 
+  const { loadCategories } = useCategories();
+
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   const items = navigationItems.filter((item) => !item.requiredRole || (item.requiredRole === "admin" && isAdmin()));
   const mobileItems = items.filter((item) => !item.requiredRole);

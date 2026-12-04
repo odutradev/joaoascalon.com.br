@@ -9,7 +9,8 @@ export const appCollections: Omit<CollectionInfo, "count">[] = [
   { name: "transaction-entries", label: "Entradas do caixa" },
   { name: "transaction-exits", label: "Saídas do caixa" },
   { name: "events", label: "Eventos" },
-  { name: "members", label: "Participantes" }
+  { name: "members", label: "Participantes" },
+  { name: "categories", label: "Categorias" }
 ];
 
 export const getCollectionsInfo = async (): TypeOrError<CollectionInfo[]> => {
