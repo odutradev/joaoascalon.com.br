@@ -64,13 +64,15 @@ export const createAppTheme = (mode: PaletteMode): Theme => {
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          html: { colorScheme: mode },
           body: {
             backgroundColor: colors.background,
             WebkitFontSmoothing: "antialiased",
             fontFeatureSettings: '"tnum" 1, "cv11" 1'
           },
           "*": { scrollbarWidth: "thin", scrollbarColor: `${colors.divider} transparent` },
-          ":focus-visible": { outline: `2px solid ${colors.primary}`, outlineOffset: 2 }
+          ":focus-visible": { outline: `2px solid ${colors.primary}`, outlineOffset: 2 },
+          "input::-webkit-calendar-picker-indicator": { cursor: "pointer", opacity: 0.7 }
         }
       },
       MuiPaper: {
