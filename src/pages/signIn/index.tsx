@@ -1,30 +1,16 @@
-import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { Typography } from "@mui/material";
 
 import defaultConfig from "@assets/config/default";
-import { validatePin } from "@utils/constants/pins";
 import PinInput from "@components/pinInput";
 import Mascot from "@components/mascot";
-import useAuthStore from "@stores/auth";
+import useSignInPage from "./hook";
 import { Card, Container, Footer } from "./styles";
 
 const SignIn = () => {
-  const navigate = useNavigate();
-  const { auth, login } = useAuthStore();
-  const [hasError, setHasError] = useState(false);
+  const { isAuthenticated, hasError, handlePinComplete, handlePinChange } = useSignInPage();
 
-  if (auth.isAuthenticated) return <Navigate to="/home" replace />;
-
-  const handlePinComplete = (pin: string) => {
-    const role = validatePin(pin);
-    if (!role) {
-      setHasError(true);
-      return;
-    }
-    login(role);
-    navigate("/home", { replace: true });
-  };
+  if (isAuthenticated) return <Navigate to="/home" replace />;
 
   return (
     <Container>
@@ -38,7 +24,7 @@ const SignIn = () => {
             Digite seu PIN para entrar
           </Typography>
         </div>
-        <PinInput onComplete={handlePinComplete} onChange={() => setHasError(false)} error={hasError} />
+        <PinInput onComplete={handlePinComplete} onChange={handlePinChange} error={hasError} />
         <Typography variant="body2" color="error" minHeight={20} role="alert">
           {hasError ? "PIN incorreto. Tente de novo." : ""}
         </Typography>
