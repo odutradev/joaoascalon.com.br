@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { IconButton, ListItemIcon, Menu, MenuItem, Tooltip, Typography } from "@mui/material";
+import { IconButton, ListItemIcon, Menu, MenuItem, Typography } from "@mui/material";
 import { DarkModeOutlined, LightModeOutlined, Logout, MoreHoriz } from "@mui/icons-material";
 
 import { navigationItems } from "@assets/data/navigation";
@@ -19,7 +19,9 @@ import {
   MobileTopBar,
   Root,
   Sidebar,
+  SidebarAction,
   SidebarFooter,
+  SidebarGroupLabel,
   SidebarLink,
   SidebarNav
 } from "./styles";
@@ -82,7 +84,14 @@ const AppLayout = () => {
         </Brand>
 
         <SidebarNav>
-          {items.map(({ label, path, icon: Icon }) => (
+          {mobileItems.map(({ label, path, icon: Icon }) => (
+            <SidebarLink key={path} to={path} aria-current={isActive(path) ? "page" : undefined}>
+              <Icon fontSize="small" />
+              {label}
+            </SidebarLink>
+          ))}
+          {restrictedItems.length > 0 && <SidebarGroupLabel>Administração</SidebarGroupLabel>}
+          {restrictedItems.map(({ label, path, icon: Icon }) => (
             <SidebarLink key={path} to={path} aria-current={isActive(path) ? "page" : undefined}>
               <Icon fontSize="small" />
               {label}
@@ -91,16 +100,14 @@ const AppLayout = () => {
         </SidebarNav>
 
         <SidebarFooter>
-          <Tooltip title={themeLabel}>
-            <IconButton onClick={handleToggleTheme} aria-label={themeLabel}>
-              {themeIcon}
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Sair">
-            <IconButton onClick={handleLogout} aria-label="Sair">
-              <Logout fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <SidebarAction type="button" onClick={handleToggleTheme}>
+            {themeIcon}
+            {themeLabel}
+          </SidebarAction>
+          <SidebarAction type="button" onClick={handleLogout}>
+            <Logout fontSize="small" />
+            Sair
+          </SidebarAction>
         </SidebarFooter>
       </Sidebar>
 

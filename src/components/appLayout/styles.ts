@@ -1,4 +1,6 @@
 import { alpha, styled } from "@mui/material/styles";
+
+import type { Theme } from "@mui/material/styles";
 import { NavLink } from "react-router-dom";
 
 const sidebarWidth = 248;
@@ -42,24 +44,44 @@ export const SidebarNav = styled("nav")`
   gap: ${({ theme }) => theme.spacing(0.5)};
   margin-top: ${({ theme }) => theme.spacing(4)};
   flex: 1;
+  overflow-y: auto;
 `;
 
-export const SidebarLink = styled(NavLink)`
+export const SidebarGroupLabel = styled("span")`
+  margin: ${({ theme }) => theme.spacing(2.5, 1.5, 0.5)};
+  color: ${({ theme }) => theme.palette.text.disabled};
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+`;
+
+const navItemStyles = (theme: Theme) => `
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.spacing(1.5)};
-  padding: ${({ theme }) => theme.spacing(1.125, 1.5)};
+  gap: ${theme.spacing(1.5)};
+  width: 100%;
+  padding: ${theme.spacing(1.125, 1.5)};
+  border: 0;
   border-radius: 10px;
-  color: ${({ theme }) => theme.palette.text.secondary};
+  background: transparent;
+  color: ${theme.palette.text.secondary};
+  font: inherit;
   font-weight: 500;
   font-size: 0.9375rem;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 
   &:hover {
-    background: ${({ theme }) => theme.palette.action.hover};
-    color: ${({ theme }) => theme.palette.text.primary};
+    background: ${theme.palette.action.hover};
+    color: ${theme.palette.text.primary};
   }
+`;
+
+export const SidebarLink = styled(NavLink)`
+  ${({ theme }) => navItemStyles(theme)}
 
   &[aria-current="page"] {
     background: ${({ theme }) => alpha(theme.palette.primary.main, 0.1)};
@@ -70,8 +92,15 @@ export const SidebarLink = styled(NavLink)`
 
 export const SidebarFooter = styled("div")`
   display: flex;
+  flex-direction: column;
   gap: ${({ theme }) => theme.spacing(0.5)};
-  padding: ${({ theme }) => theme.spacing(0, 0.5)};
+  margin-top: ${({ theme }) => theme.spacing(2)};
+  padding-top: ${({ theme }) => theme.spacing(2)};
+  border-top: 1px solid ${({ theme }) => theme.palette.divider};
+`;
+
+export const SidebarAction = styled("button")`
+  ${({ theme }) => navItemStyles(theme)}
 `;
 
 export const Main = styled("div")`
