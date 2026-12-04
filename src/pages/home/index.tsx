@@ -8,12 +8,15 @@ import SectionHeader from "@components/sectionHeader";
 import EmptyState from "@components/emptyState";
 import EventCard from "@components/eventCard";
 import ListCard from "@components/listCard";
+import PageSection from "@components/pageSection";
+import StatsGrid from "@components/statsGrid";
+import CardGrid from "@components/cardGrid";
 import StatCard from "@components/statCard";
 import Errors from "@components/errors";
 import { formatCurrency, formatMonth } from "@utils/functions/format";
 import HomeSkeleton from "./skeleton";
 import useHomePage from "./hook";
-import { BalanceCard, EventsGrid, QuickActions, Section, StatsGrid } from "./styles";
+import { BalanceCard, QuickActions } from "./styles";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -65,9 +68,9 @@ const Home = () => {
         )}
       </BalanceCard>
 
-      <Section aria-labelledby="month-title">
+      <PageSection aria-labelledby="month-title">
         <SectionHeader id="month-title" title={formatMonth(currentMonth)} action={seeAll("/cash-management")} />
-        <StatsGrid>
+        <StatsGrid featured="last">
           <StatCard label="Entradas" value={formatCurrency(summary.entries)} tone="success" />
           <StatCard label="Saídas" value={formatCurrency(summary.exits)} tone="error" />
           <StatCard
@@ -77,9 +80,9 @@ const Home = () => {
             hint={summary.pendingCount > 0 ? `${formatCurrency(summary.pendingEntries)} a receber` : "Tudo em dia"}
           />
         </StatsGrid>
-      </Section>
+      </PageSection>
 
-      <Section aria-labelledby="recent-title">
+      <PageSection aria-labelledby="recent-title">
         <SectionHeader id="recent-title" title="Últimas movimentações" action={recentTransactions.length > 0 && seeAll("/cash-management")} />
         {recentTransactions.length === 0 ? (
           <EmptyState icon={ReceiptLongOutlined} title="Nenhuma movimentação ainda" description="Lance a primeira entrada do caixa." />
@@ -96,9 +99,9 @@ const Home = () => {
             ))}
           </ListCard>
         )}
-      </Section>
+      </PageSection>
 
-      <Section aria-labelledby="events-title">
+      <PageSection aria-labelledby="events-title">
         <SectionHeader id="events-title" title="Eventos" action={latestEvents.length > 0 && seeAll("/events")} />
         {latestEvents.length === 0 ? (
           <EmptyState
@@ -108,13 +111,13 @@ const Home = () => {
             action={canEdit && <Button variant="outlined" onClick={() => navigate("/events")}>Ir para eventos</Button>}
           />
         ) : (
-          <EventsGrid>
+          <CardGrid>
             {latestEvents.map(({ record, summary: eventSummary }) => (
               <EventCard key={record.id} record={record} summary={eventSummary} />
             ))}
-          </EventsGrid>
+          </CardGrid>
         )}
-      </Section>
+      </PageSection>
 
       {canEdit && (
         <TransactionFormDialog

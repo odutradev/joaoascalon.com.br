@@ -4,7 +4,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } 
 import { formatCpf, onlyDigits } from "@utils/functions/cpf";
 import { getFieldErrors } from "@utils/functions/validation";
 import { memberSchema } from "@utils/validations/member";
-import { FieldsGrid } from "./styles";
+import FieldsGrid from "@components/fieldsGrid";
 
 import type { ChangeEvent } from "react";
 import type { MemberFormDialogProps, MemberFormState } from "./types";
@@ -64,7 +64,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: 
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
       <DialogTitle>{isEditMode ? "Editar pessoa" : "Nova pessoa"}</DialogTitle>
       <DialogContent>
-        <FieldsGrid>
+        <FieldsGrid columns={1}>
           <TextField
             label="Nome completo"
             value={form.name}

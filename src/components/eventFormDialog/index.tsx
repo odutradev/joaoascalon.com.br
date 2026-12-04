@@ -4,7 +4,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornme
 import { eventSchema } from "@utils/validations/event";
 import { getFieldErrors } from "@utils/functions/validation";
 import { todayInputValue } from "@utils/functions/format";
-import { FieldsGrid } from "./styles";
+import FieldsGrid from "@components/fieldsGrid";
 
 import type { EventFormDialogProps, EventFormState } from "./types";
 import type { FieldErrors } from "@utils/functions/validation";

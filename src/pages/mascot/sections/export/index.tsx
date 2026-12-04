@@ -1,11 +1,11 @@
-import { Button, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { FileDownloadOutlined } from "@mui/icons-material";
 
 import SectionHeader from "@components/sectionHeader";
+import OptionGroup from "@components/optionGroup";
 import Mascot from "@components/mascot";
 import { mascotBackgroundOptions, mascotPngWidths, mascotVariantOptions } from "@assets/data/mascot";
 import useMascotPage from "@pages/mascot/hook";
-import { OptionGroup } from "@pages/mascot/styles";
 import { Container, Footer, Options, Thumb } from "./styles";
 
 const formatOptions = [
@@ -28,82 +28,34 @@ const ExportSection = () => {
 
         <div>
           <Options>
-            <OptionGroup>
-              <Typography variant="subtitle2" id="export-variant-label">
-                Versão
-              </Typography>
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value={exportOptions.variant}
-                onChange={(_, value) => handleExportChange("variant", value)}
-                aria-labelledby="export-variant-label"
-              >
-                {mascotVariantOptions.map(({ value, label }) => (
-                  <ToggleButton key={value} value={value}>
-                    {label}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            </OptionGroup>
+            <OptionGroup
+              label="Versão"
+              value={exportOptions.variant}
+              options={mascotVariantOptions}
+              onChange={(value) => handleExportChange("variant", value)}
+            />
 
-            <OptionGroup>
-              <Typography variant="subtitle2" id="export-format-label">
-                Formato
-              </Typography>
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value={exportOptions.format}
-                onChange={(_, value) => handleExportChange("format", value)}
-                aria-labelledby="export-format-label"
-              >
-                {formatOptions.map(({ value, label }) => (
-                  <ToggleButton key={value} value={value}>
-                    {label}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            </OptionGroup>
+            <OptionGroup
+              label="Formato"
+              value={exportOptions.format}
+              options={formatOptions}
+              onChange={(value) => handleExportChange("format", value)}
+            />
 
-            <OptionGroup>
-              <Typography variant="subtitle2" id="export-background-label">
-                Fundo
-              </Typography>
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value={exportOptions.background}
-                onChange={(_, value) => handleExportChange("background", value)}
-                aria-labelledby="export-background-label"
-              >
-                {mascotBackgroundOptions.map(({ value, label }) => (
-                  <ToggleButton key={value} value={value}>
-                    {label}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            </OptionGroup>
+            <OptionGroup
+              label="Fundo"
+              value={exportOptions.background}
+              options={mascotBackgroundOptions}
+              onChange={(value) => handleExportChange("background", value)}
+            />
 
             {isPng && (
-              <OptionGroup>
-                <Typography variant="subtitle2" id="export-width-label">
-                  Largura
-                </Typography>
-                <ToggleButtonGroup
-                  exclusive
-                  size="small"
-                  value={exportOptions.width}
-                  onChange={(_, value) => handleExportChange("width", value)}
-                  aria-labelledby="export-width-label"
-                >
-                  {mascotPngWidths.map((width) => (
-                    <ToggleButton key={width} value={width}>
-                      {width}
-                    </ToggleButton>
-                  ))}
-                </ToggleButtonGroup>
-              </OptionGroup>
+              <OptionGroup
+                label="Largura"
+                value={exportOptions.width}
+                options={mascotPngWidths.map((width) => ({ value: width, label: String(width) }))}
+                onChange={(value) => handleExportChange("width", value)}
+              />
             )}
           </Options>
 

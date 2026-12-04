@@ -1,14 +1,13 @@
 import { styled } from "@mui/material/styles";
 
-export const Container = styled("div")`
+import Surface from "@components/surface";
+
+export const Container = styled(Surface)`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing(0.5)};
   min-width: 0;
   padding: ${({ theme }) => theme.spacing(2)};
-  border: 1px solid ${({ theme }) => theme.palette.divider};
-  border-radius: ${({ theme }) => theme.shape.borderRadius}px;
-  background: ${({ theme }) => theme.palette.background.paper};
 `;
 
 export const Label = styled("span")`

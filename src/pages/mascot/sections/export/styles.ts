@@ -1,11 +1,11 @@
 import { alpha, styled } from "@mui/material/styles";
 
 import { mascotBackgroundColors } from "@assets/data/mascot";
-import { Card } from "@pages/mascot/styles";
+import Surface from "@components/surface";
 
 import type { MascotBackground } from "@utils/types/mascot";
 
-export const Container = styled(Card)`
+export const Container = styled(Surface)`
   display: grid;
   gap: ${({ theme }) => theme.spacing(2.5)};
   padding: ${({ theme }) => theme.spacing(2.5)};

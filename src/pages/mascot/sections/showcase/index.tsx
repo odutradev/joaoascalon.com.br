@@ -1,10 +1,10 @@
-import { ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 
 import SectionHeader from "@components/sectionHeader";
+import OptionGroup from "@components/optionGroup";
 import Mascot from "@components/mascot";
 import { mascotAnimationOptions, mascotVariantOptions } from "@assets/data/mascot";
 import useMascotPage from "@pages/mascot/hook";
-import { OptionGroup } from "@pages/mascot/styles";
 import { Container, Controls, Stage } from "./styles";
 
 const backgroundOptions = [
@@ -24,62 +24,26 @@ const ShowcaseSection = () => {
         </Stage>
 
         <Controls>
-          <OptionGroup>
-            <Typography variant="subtitle2" id="preview-variant-label">
-              Versão
-            </Typography>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={preview.variant}
-              onChange={(_, value) => handlePreviewChange("variant", value)}
-              aria-labelledby="preview-variant-label"
-            >
-              {mascotVariantOptions.map(({ value, label }) => (
-                <ToggleButton key={value} value={value}>
-                  {label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </OptionGroup>
+          <OptionGroup
+            label="Versão"
+            value={preview.variant}
+            options={mascotVariantOptions}
+            onChange={(value) => handlePreviewChange("variant", value)}
+          />
 
-          <OptionGroup>
-            <Typography variant="subtitle2" id="preview-animation-label">
-              Animação
-            </Typography>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={preview.animation}
-              onChange={(_, value) => handlePreviewChange("animation", value)}
-              aria-labelledby="preview-animation-label"
-            >
-              {mascotAnimationOptions.map(({ value, label }) => (
-                <ToggleButton key={value} value={value}>
-                  {label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </OptionGroup>
+          <OptionGroup
+            label="Animação"
+            value={preview.animation}
+            options={mascotAnimationOptions}
+            onChange={(value) => handlePreviewChange("animation", value)}
+          />
 
-          <OptionGroup>
-            <Typography variant="subtitle2" id="preview-background-label">
-              Fundo
-            </Typography>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={preview.background}
-              onChange={(_, value) => handlePreviewChange("background", value)}
-              aria-labelledby="preview-background-label"
-            >
-              {backgroundOptions.map(({ value, label }) => (
-                <ToggleButton key={value} value={value}>
-                  {label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </OptionGroup>
+          <OptionGroup
+            label="Fundo"
+            value={preview.background}
+            options={backgroundOptions}
+            onChange={(value) => handlePreviewChange("background", value)}
+          />
 
           <Typography variant="body2" color="text.secondary">
             As animações respeitam a opção de reduzir movimento do sistema.

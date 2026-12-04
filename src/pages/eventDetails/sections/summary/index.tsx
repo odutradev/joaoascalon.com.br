@@ -1,9 +1,10 @@
 import { LinearProgress, Typography } from "@mui/material";
 
+import StatsGrid from "@components/statsGrid";
 import StatCard from "@components/statCard";
 import { formatCurrency } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
-import { GoalCard, GoalRow, StatsGrid } from "./styles";
+import { GoalCard, GoalRow } from "./styles";
 
 const SummarySection = () => {
   const { event, summary } = useEventDetailsPage();
@@ -43,7 +44,7 @@ const SummarySection = () => {
         </Typography>
       </GoalCard>
 
-      <StatsGrid>
+      <StatsGrid featured="first" gutterBottom>
         <StatCard
           label="Saldo do caixa"
           value={formatCurrency(summary.balance)}

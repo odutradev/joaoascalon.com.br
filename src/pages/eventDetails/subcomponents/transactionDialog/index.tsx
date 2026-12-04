@@ -5,7 +5,7 @@ import { eventTransactionSchema } from "@utils/validations/event";
 import { getFieldErrors } from "@utils/functions/validation";
 import { todayInputValue } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
-import { FieldsGrid } from "./styles";
+import FieldsGrid from "@components/fieldsGrid";
 
 import type { ChangeEvent } from "react";
 import type { TransactionDialogProps, TransactionFormState } from "./types";

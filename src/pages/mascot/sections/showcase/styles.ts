@@ -1,11 +1,11 @@
 import { styled } from "@mui/material/styles";
 
 import { mascotBackgroundColors } from "@assets/data/mascot";
-import { Card } from "@pages/mascot/styles";
+import Surface from "@components/surface";
 
 import type { MascotPreviewOptions } from "@pages/mascot/hook/types";
 
-export const Container = styled(Card)`
+export const Container = styled(Surface)`
   display: grid;
   overflow: hidden;
 

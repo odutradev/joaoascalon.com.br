@@ -1,4 +1,4 @@
-import { Button, Fab, IconButton, InputAdornment, TextField, ToggleButton, Typography } from "@mui/material";
+import { Button, Fab, IconButton, InputAdornment, TextField, Typography } from "@mui/material";
 import { Add, ChevronLeft, ChevronRight, ReceiptLongOutlined, Search } from "@mui/icons-material";
 
 import TransactionFormDialog from "@components/transactionFormDialog";
@@ -7,12 +7,15 @@ import TransactionRow from "@components/transactionRow";
 import PageHeader from "@components/pageHeader";
 import EmptyState from "@components/emptyState";
 import ListCard from "@components/listCard";
+import FilterGroup from "@components/filterGroup";
+import StatsGrid from "@components/statsGrid";
 import StatCard from "@components/statCard";
+import Toolbar from "@components/toolbar";
 import Errors from "@components/errors";
 import { formatCurrency, formatMonth } from "@utils/functions/format";
 import CashManagementSkeleton from "./skeleton";
 import useCashManagementPage from "./hook";
-import { FilterGroup, MobileFab, MonthSwitcher, StatsGrid, Toolbar } from "./styles";
+import { MobileFab, MonthSwitcher } from "./styles";
 
 import type { CashFilter } from "./hook/types";
 
@@ -78,7 +81,7 @@ const CashManagement = () => {
         </IconButton>
       </MonthSwitcher>
 
-      <StatsGrid>
+      <StatsGrid columns={4} gutterBottom>
         <StatCard label="Entradas" value={formatCurrency(summary.entries)} tone="success" />
         <StatCard label="Saídas" value={formatCurrency(summary.exits)} tone="error" />
         <StatCard label="Resultado do mês" value={formatCurrency(summary.balance)} tone={summary.balance < 0 ? "error" : "default"} />
@@ -95,14 +98,12 @@ const CashManagement = () => {
       </StatsGrid>
 
       <Toolbar>
-        <FilterGroup value={filter} exclusive onChange={handleFilter} size="small" aria-label="Filtrar movimentações">
-          {(Object.keys(filterLabels) as CashFilter[]).map((key) => (
-            <ToggleButton key={key} value={key}>
-              {filterLabels[key]}
-              <span className="count">{counts[key]}</span>
-            </ToggleButton>
-          ))}
-        </FilterGroup>
+        <FilterGroup
+          value={filter}
+          options={(Object.keys(filterLabels) as CashFilter[]).map((key) => ({ value: key, label: filterLabels[key], count: counts[key] }))}
+          onChange={handleFilter}
+          ariaLabel="Filtrar movimentações"
+        />
         <TextField
           value={search}
           onChange={handleSearch}

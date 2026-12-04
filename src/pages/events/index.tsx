@@ -8,7 +8,7 @@ import EventCard from "@components/eventCard";
 import Errors from "@components/errors";
 import EventsSkeleton from "./skeleton";
 import useEventsPage from "./hook";
-import { EventGrid } from "./styles";
+import CardGrid from "@components/cardGrid";
 
 const EventsPage = () => {
   const { events, isLoading, error, canEdit, isFormOpen, loadEvents, handleOpenForm, handleCloseForm, handleCreate } =
@@ -45,11 +45,11 @@ const EventsPage = () => {
           }
         />
       ) : (
-        <EventGrid>
+        <CardGrid>
           {events.map(({ record, summary }) => (
             <EventCard key={record.id} record={record} summary={summary} />
           ))}
-        </EventGrid>
+        </CardGrid>
       )}
 
       {canEdit && <EventFormDialog open={isFormOpen} onClose={handleCloseForm} onSubmit={handleCreate} />}

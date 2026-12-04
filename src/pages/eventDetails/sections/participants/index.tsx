@@ -19,11 +19,13 @@ import { participantStatusOptions } from "@assets/data/participantStatus";
 import { ListRow, RowText } from "@components/listCard/styles";
 import ConfirmDialog from "@components/confirmDialog";
 import EmptyState from "@components/emptyState";
+import FilterGroup from "@components/filterGroup";
 import ListCard from "@components/listCard";
+import Toolbar from "@components/toolbar";
 import { getInitials, normalizeSearch } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import AddParticipantsDialog from "@pages/eventDetails/subcomponents/addParticipantsDialog";
-import { FilterGroup, RowActions, StatusGroup, Toolbar, ToolbarActions } from "./styles";
+import { RowActions, StatusGroup, ToolbarActions } from "./styles";
 
 import type { MouseEvent } from "react";
 import type { ParticipantFilter } from "./types";
@@ -91,18 +93,16 @@ const ParticipantsSection = () => {
         />
       ) : (
         <>
-          <Toolbar>
-            <FilterGroup value={filter} exclusive size="small" onChange={(_, value: ParticipantFilter | null) => value && setFilter(value)} aria-label="Filtrar por situação">
-              <ToggleButton value="all">
-                Todos<span className="count">{counts.all}</span>
-              </ToggleButton>
-              {participantStatusOptions.map((option) => (
-                <ToggleButton key={option.value} value={option.value}>
-                  {option.pluralLabel}
-                  <span className="count">{counts[option.value]}</span>
-                </ToggleButton>
-              ))}
-            </FilterGroup>
+          <Toolbar rowFrom="lg">
+            <FilterGroup<ParticipantFilter>
+              value={filter}
+              options={[
+                { value: "all", label: "Todos", count: counts.all },
+                ...participantStatusOptions.map((option) => ({ value: option.value, label: option.pluralLabel, count: counts[option.value] }))
+              ]}
+              onChange={setFilter}
+              ariaLabel="Filtrar por situação"
+            />
             <ToolbarActions>
               <TextField
                 value={search}

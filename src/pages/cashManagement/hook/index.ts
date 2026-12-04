@@ -89,7 +89,7 @@ const useCashManagementPage = (): UseCashManagementPage => {
   const handleChangeMonth = (offset: number) =>
     setMonth((previous) => new Date(previous.getFullYear(), previous.getMonth() + offset, 1));
 
-  const handleFilter = (_: unknown, value: CashFilter | null) => value && setFilter(value);
+  const handleFilter = (value: CashFilter) => setFilter(value);
 
   const handleSearch = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value);
 

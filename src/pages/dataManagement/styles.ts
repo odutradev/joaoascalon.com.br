@@ -1,28 +1,13 @@
 import { alpha, styled } from "@mui/material/styles";
 
-export const Section = styled("section")`
-  margin-bottom: ${({ theme }) => theme.spacing(4)};
-`;
+import Surface from "@components/surface";
 
-export const ActionsGrid = styled("div")`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: ${({ theme }) => theme.spacing(1.5)};
-
-  ${({ theme }) => theme.breakpoints.up("sm")} {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-`;
-
-export const ActionCard = styled("div")`
+export const ActionCard = styled(Surface)`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: ${({ theme }) => theme.spacing(0.5)};
   padding: ${({ theme }) => theme.spacing(2.5)};
-  border: 1px solid ${({ theme }) => theme.palette.divider};
-  border-radius: ${({ theme }) => theme.shape.borderRadius}px;
-  background: ${({ theme }) => theme.palette.background.paper};
 
   & > button,
   & > label {

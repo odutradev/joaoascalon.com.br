@@ -1,6 +1,6 @@
 import { alpha, styled } from "@mui/material/styles";
 
-import { Card } from "@pages/mascot/styles";
+import Surface from "@components/surface";
 
 export const Grid = styled("ul")`
   display: grid;
@@ -18,7 +18,7 @@ export const Grid = styled("ul")`
   }
 `;
 
-export const CaseCard = styled(Card)`
+export const CaseCard = styled(Surface)`
   display: flex;
   flex-direction: column;
   height: 100%;

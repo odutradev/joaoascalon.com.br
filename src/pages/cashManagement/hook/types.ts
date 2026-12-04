@@ -25,7 +25,7 @@ export interface UseCashManagementPage {
   editing?: TransactionRecord;
   loadTransactions: () => Promise<void>;
   handleChangeMonth: (offset: number) => void;
-  handleFilter: (event: unknown, value: CashFilter | null) => void;
+  handleFilter: (value: CashFilter) => void;
   handleSearch: (event: ChangeEvent<HTMLInputElement>) => void;
   handleOpenCreate: (type?: TransactionType) => void;
   handleOpenEdit: (record: TransactionRecord) => void;

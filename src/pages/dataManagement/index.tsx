@@ -6,11 +6,13 @@ import { ListRow, RowText } from "@components/listCard/styles";
 import SectionHeader from "@components/sectionHeader";
 import ConfirmDialog from "@components/confirmDialog";
 import PageHeader from "@components/pageHeader";
+import PageSection from "@components/pageSection";
+import CardGrid from "@components/cardGrid";
 import ListCard from "@components/listCard";
 import Loading from "@components/loading";
 import Errors from "@components/errors";
 import useDataManagementPage from "./hook";
-import { ActionCard, ActionsGrid, DangerCard, Section } from "./styles";
+import { ActionCard, DangerCard } from "./styles";
 
 import type { MouseEvent } from "react";
 import type { CollectionInfo } from "@actions/dataManagement/types";
@@ -54,8 +56,8 @@ const DataManagement = () => {
     <>
       <PageHeader title="Dados" subtitle={`${totalDocuments} registros salvos no PocketRun`} />
 
-      <Section>
-        <ActionsGrid>
+      <PageSection>
+        <CardGrid maxColumns={2}>
           <ActionCard>
             <Typography fontWeight={600}>Backup completo</Typography>
             <Typography variant="body2" color="text.secondary">
@@ -75,10 +77,10 @@ const DataManagement = () => {
               <input hidden type="file" accept="application/json,.json" onChange={handleImportFile} />
             </Button>
           </ActionCard>
-        </ActionsGrid>
-      </Section>
+        </CardGrid>
+      </PageSection>
 
-      <Section aria-labelledby="collections-title">
+      <PageSection aria-labelledby="collections-title">
         <SectionHeader id="collections-title" title="Coleções" />
         <ListCard>
           {collections.map((collection) => (
@@ -95,7 +97,7 @@ const DataManagement = () => {
             </ListRow>
           ))}
         </ListCard>
-      </Section>
+      </PageSection>
 
       <DangerCard>
         <div>
