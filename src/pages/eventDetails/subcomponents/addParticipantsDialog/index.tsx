@@ -40,7 +40,7 @@ const AddParticipantsDialog = ({ open, onClose }: AddParticipantsDialogProps) =>
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={onClose}>
       <DialogTitle>Adicionar participantes</DialogTitle>
       <DialogContent>
         {members.length === 0 ? (

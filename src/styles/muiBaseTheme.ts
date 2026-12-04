@@ -103,15 +103,19 @@ export const createAppTheme = (mode: PaletteMode): Theme => {
         }
       },
       MuiDialog: {
+        defaultProps: { maxWidth: "sm", fullWidth: true },
         styleOverrides: {
           paper: { borderRadius: 16, margin: 16, width: "calc(100% - 32px)", border: `1px solid ${colors.divider}` }
         }
       },
       MuiDialogTitle: {
-        styleOverrides: { root: { fontWeight: 700, fontSize: "1.125rem", padding: "20px 24px 8px" } }
+        styleOverrides: { root: { fontWeight: 700, fontSize: "1.25rem", padding: "24px 28px 8px" } }
+      },
+      MuiDialogContent: {
+        styleOverrides: { root: { paddingLeft: 28, paddingRight: 28 } }
       },
       MuiDialogActions: {
-        styleOverrides: { root: { padding: "12px 24px 20px", gap: 8 } }
+        styleOverrides: { root: { padding: "16px 28px 24px", gap: 8 } }
       },
       MuiChip: {
         styleOverrides: {

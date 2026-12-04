@@ -61,7 +61,7 @@ const EventFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: E
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={open} onClose={onClose}>
       <DialogTitle>{isEditMode ? "Editar evento" : "Novo evento"}</DialogTitle>
       <DialogContent>
         <FieldsGrid>

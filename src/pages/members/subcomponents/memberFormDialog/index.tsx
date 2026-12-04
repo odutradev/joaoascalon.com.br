@@ -61,7 +61,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: 
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+    <Dialog open={open} onClose={onClose}>
       <DialogTitle>{isEditMode ? "Editar pessoa" : "Nova pessoa"}</DialogTitle>
       <DialogContent>
         <FieldsGrid columns={1}>
