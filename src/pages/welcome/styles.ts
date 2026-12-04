@@ -97,16 +97,6 @@ export const HeroMascot = styled(Mascot)`
   }
 `;
 
-export const Overline = styled("p")`
-  margin: 0;
-  color: ${({ theme }) => (theme.palette.mode === "dark" ? mascotBrand.purpleLight : mascotBrand.purple)};
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  animation: ${rise} 0.6s 0.1s ease-out both;
-`;
-
 export const Title = styled("h1")`
   margin: 0;
   font-size: clamp(2.25rem, 6vw, 3.75rem);
