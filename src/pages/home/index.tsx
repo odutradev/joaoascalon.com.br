@@ -1,4 +1,4 @@
-import { Button, Typography } from "@mui/material";
+import { Button } from "@mui/material";
 import { Add, ArrowForward, EventOutlined, ReceiptLongOutlined, Remove } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
@@ -16,7 +16,7 @@ import Errors from "@components/errors";
 import { formatCurrency, formatMonth } from "@utils/functions/format";
 import HomeSkeleton from "./skeleton";
 import useHomePage from "./hook";
-import { BalanceCard, QuickActions } from "./styles";
+import { QuickActions } from "./styles";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -49,13 +49,24 @@ const Home = () => {
 
   return (
     <>
-      <BalanceCard>
-        <Typography variant="body2" color="text.secondary">
-          Saldo em caixa
-        </Typography>
-        <Typography variant="h3" component="p" fontWeight={700} letterSpacing="-0.03em" color={summary.totalBalance < 0 ? "error.main" : "text.primary"}>
-          {formatCurrency(summary.totalBalance)}
-        </Typography>
+      <PageSection aria-labelledby="month-title">
+        <SectionHeader id="month-title" title={formatMonth(currentMonth)} action={seeAll("/cash-management")} />
+        <StatsGrid columns={4} featured="first">
+          <StatCard
+            label="Saldo atual"
+            value={formatCurrency(summary.totalBalance)}
+            tone={summary.totalBalance < 0 ? "error" : "default"}
+            hint="Acumulado até hoje"
+          />
+          <StatCard label="Entradas" value={formatCurrency(summary.entries)} tone="success" />
+          <StatCard label="Saídas" value={formatCurrency(summary.exits)} tone="error" />
+          <StatCard
+            label="Pendentes"
+            value={String(summary.pendingCount)}
+            tone={summary.pendingCount > 0 ? "warning" : "default"}
+            hint={summary.pendingCount > 0 ? `${formatCurrency(summary.pendingEntries)} a receber` : "Tudo em dia"}
+          />
+        </StatsGrid>
         {canEdit && (
           <QuickActions>
             <Button variant="contained" color="success" startIcon={<Add />} onClick={() => handleOpenCreate("entry")}>
@@ -66,20 +77,6 @@ const Home = () => {
             </Button>
           </QuickActions>
         )}
-      </BalanceCard>
-
-      <PageSection aria-labelledby="month-title">
-        <SectionHeader id="month-title" title={formatMonth(currentMonth)} action={seeAll("/cash-management")} />
-        <StatsGrid featured="last">
-          <StatCard label="Entradas" value={formatCurrency(summary.entries)} tone="success" />
-          <StatCard label="Saídas" value={formatCurrency(summary.exits)} tone="error" />
-          <StatCard
-            label="Pendentes"
-            value={String(summary.pendingCount)}
-            tone={summary.pendingCount > 0 ? "warning" : "default"}
-            hint={summary.pendingCount > 0 ? `${formatCurrency(summary.pendingEntries)} a receber` : "Tudo em dia"}
-          />
-        </StatsGrid>
       </PageSection>
 
       <PageSection aria-labelledby="recent-title">

@@ -59,7 +59,6 @@ const CashManagement = () => {
     <>
       <PageHeader
         title="Caixa"
-        subtitle={`Saldo atual: ${formatCurrency(summary.totalBalance)}`}
         actions={
           canEdit && (
             <Button variant="contained" startIcon={<Add />} onClick={() => handleOpenCreate()} sx={{ display: { xs: "none", sm: "inline-flex" } }}>
@@ -81,7 +80,13 @@ const CashManagement = () => {
         </IconButton>
       </MonthSwitcher>
 
-      <StatsGrid columns={4} gutterBottom>
+      <StatsGrid columns={5} featured="first" gutterBottom>
+        <StatCard
+          label="Saldo atual"
+          value={formatCurrency(summary.totalBalance)}
+          tone={summary.totalBalance < 0 ? "error" : "default"}
+          hint="Acumulado até hoje"
+        />
         <StatCard label="Entradas" value={formatCurrency(summary.entries)} tone="success" />
         <StatCard label="Saídas" value={formatCurrency(summary.exits)} tone="error" />
         <StatCard label="Resultado do mês" value={formatCurrency(summary.balance)} tone={summary.balance < 0 ? "error" : "default"} />
