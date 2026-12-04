@@ -1,8 +1,7 @@
 import { Button } from "@mui/material";
-import { Add, ArrowForward, EventOutlined, ReceiptLongOutlined, Remove } from "@mui/icons-material";
+import { ArrowForward, EventOutlined, ReceiptLongOutlined } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
-import TransactionFormDialog from "@components/transactionFormDialog";
 import TransactionRow from "@components/transactionRow";
 import SectionHeader from "@components/sectionHeader";
 import EmptyState from "@components/emptyState";
@@ -16,27 +15,10 @@ import Errors from "@components/errors";
 import { formatCurrency, formatMonth } from "@utils/functions/format";
 import HomeSkeleton from "./skeleton";
 import useHomePage from "./hook";
-import { QuickActions } from "./styles";
 
 const Home = () => {
   const navigate = useNavigate();
-  const {
-    isLoading,
-    error,
-    canEdit,
-    currentMonth,
-    summary,
-    recentTransactions,
-    latestEvents,
-    isFormOpen,
-    formType,
-    editing,
-    loadData,
-    handleOpenCreate,
-    handleOpenEdit,
-    handleCloseForm,
-    handleConfirm
-  } = useHomePage();
+  const { isLoading, error, canEdit, currentMonth, summary, recentTransactions, latestEvents, loadData } = useHomePage();
 
   if (isLoading) return <HomeSkeleton />;
   if (error) return <Errors message={error} onRetry={loadData} />;
@@ -67,16 +49,6 @@ const Home = () => {
             hint={summary.pendingCount > 0 ? `${formatCurrency(summary.pendingEntries)} a receber` : "Tudo em dia"}
           />
         </StatsGrid>
-        {canEdit && (
-          <QuickActions>
-            <Button variant="contained" color="success" startIcon={<Add />} onClick={() => handleOpenCreate("entry")}>
-              Entrada
-            </Button>
-            <Button variant="outlined" color="error" startIcon={<Remove />} onClick={() => handleOpenCreate("exit")}>
-              Saída
-            </Button>
-          </QuickActions>
-        )}
       </PageSection>
 
       <PageSection aria-labelledby="recent-title">
@@ -86,13 +58,7 @@ const Home = () => {
         ) : (
           <ListCard>
             {recentTransactions.map((record) => (
-              <TransactionRow
-                key={record.id}
-                record={record}
-                showDate
-                onClick={canEdit ? handleOpenEdit : undefined}
-                onConfirm={canEdit ? handleConfirm : undefined}
-              />
+              <TransactionRow key={record.id} record={record} showDate />
             ))}
           </ListCard>
         )}
@@ -115,16 +81,6 @@ const Home = () => {
           </CardGrid>
         )}
       </PageSection>
-
-      {canEdit && (
-        <TransactionFormDialog
-          open={isFormOpen}
-          transaction={editing}
-          defaultType={formType}
-          onClose={handleCloseForm}
-          onSaved={loadData}
-        />
-      )}
     </>
   );
 };
