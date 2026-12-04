@@ -36,7 +36,7 @@ export interface UseEventDetailsPage {
   handleAddParticipants: (memberIds: string[]) => Promise<void>;
   handleRemoveParticipant: (memberId: string) => void;
   handleChangeStatus: (memberId: string, status: ParticipantStatus) => void;
-  handleAddTransaction: (data: EventTransactionFormData) => Promise<void>;
-  handleRemoveTransaction: (transactionId: string) => void;
+  handleSaveTransaction: (data: EventTransactionFormData, transactionId?: string) => Promise<void>;
+  handleRemoveTransaction: (transactionId: string) => Promise<void>;
   handleExport: (mode: ExportMode) => void;
 }

@@ -1,26 +1,24 @@
 import { useMemo, useState } from "react";
-import { Button, IconButton, Tooltip, Typography } from "@mui/material";
-import { Add, ArrowDownwardRounded, ArrowUpwardRounded, DeleteOutline, GroupsOutlined, Remove } from "@mui/icons-material";
+import { Button, Typography } from "@mui/material";
+import { Add, ArrowDownwardRounded, ArrowUpwardRounded, GroupsOutlined } from "@mui/icons-material";
 
 import { ListRow, RowText } from "@components/listCard/styles";
 import { Amount, TypeIcon } from "@components/transactionRow/styles";
 import SectionHeader from "@components/sectionHeader";
-import ConfirmDialog from "@components/confirmDialog";
 import ListCard from "@components/listCard";
 import { formatCurrency, formatDate } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import useCategories from "@hooks/useCategories";
 import TransactionDialog from "@pages/eventDetails/subcomponents/transactionDialog";
-import { Actions } from "./styles";
 
-import type { EventTransaction, EventTransactionType } from "@utils/types/models/event";
+import type { EventTransaction } from "@utils/types/models/event";
 
 const CashboxSection = () => {
-  const { event, summary, canEdit, handleRemoveTransaction } = useEventDetailsPage();
+  const { event, summary, canEdit } = useEventDetailsPage();
   const { getCategoryLabel } = useCategories();
 
-  const [dialogType, setDialogType] = useState<EventTransactionType | null>(null);
-  const [removeTarget, setRemoveTarget] = useState<EventTransaction>();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editing, setEditing] = useState<EventTransaction>();
 
   const transactions = useMemo(
     () => [...(event?.data.transactions ?? [])].sort((a, b) => b.date.localeCompare(a.date)),
@@ -29,8 +27,14 @@ const CashboxSection = () => {
 
   if (!event || !summary) return null;
 
-  const handleConfirmRemove = () => {
-    if (removeTarget) handleRemoveTransaction(removeTarget.id);
+  const handleOpenCreate = () => {
+    setEditing(undefined);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (transaction: EventTransaction) => {
+    setEditing(transaction);
+    setIsFormOpen(true);
   };
 
   return (
@@ -40,14 +44,9 @@ const CashboxSection = () => {
         title={`Saldo ${formatCurrency(summary.balance)}`}
         action={
           canEdit && (
-            <Actions>
-              <Button variant="outlined" color="success" startIcon={<Add />} onClick={() => setDialogType("entry")}>
-                Entrada
-              </Button>
-              <Button variant="outlined" color="error" startIcon={<Remove />} onClick={() => setDialogType("exit")}>
-                Saída
-              </Button>
-            </Actions>
+            <Button variant="outlined" startIcon={<Add />} onClick={handleOpenCreate}>
+              Nova movimentação
+            </Button>
           )
         }
       />
@@ -71,7 +70,14 @@ const CashboxSection = () => {
         {transactions.map((transaction) => {
           const isEntry = transaction.type === "entry";
           return (
-            <ListRow key={transaction.id}>
+            <ListRow
+              key={transaction.id}
+              $clickable={canEdit}
+              onClick={canEdit ? () => handleOpenEdit(transaction) : undefined}
+              onKeyDown={canEdit ? (keyEvent) => keyEvent.key === "Enter" && handleOpenEdit(transaction) : undefined}
+              tabIndex={canEdit ? 0 : undefined}
+              aria-label={canEdit ? `Editar ${transaction.title}` : undefined}
+            >
               <TypeIcon $tone={isEntry ? "success" : "error"} aria-hidden>
                 {isEntry ? <ArrowDownwardRounded fontSize="small" /> : <ArrowUpwardRounded fontSize="small" />}
               </TypeIcon>
@@ -79,7 +85,7 @@ const CashboxSection = () => {
                 <Typography fontWeight={500} noWrap>
                   {transaction.title}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" noWrap>
                   {getCategoryLabel("event", transaction.type, transaction.category) || (isEntry ? "Entrada" : "Saída")} ·{" "}
                   {formatDate(transaction.date)}
                 </Typography>
@@ -87,13 +93,6 @@ const CashboxSection = () => {
               <Amount $tone={isEntry ? "success" : "default"} $isPending={false}>
                 {isEntry ? "+" : "−"} {formatCurrency(transaction.amount)}
               </Amount>
-              {canEdit && (
-                <Tooltip title="Excluir lançamento">
-                  <IconButton size="small" aria-label={`Excluir lançamento ${transaction.title}`} onClick={() => setRemoveTarget(transaction)}>
-                    <DeleteOutline fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              )}
             </ListRow>
           );
         })}
@@ -105,15 +104,7 @@ const CashboxSection = () => {
         </Typography>
       )}
 
-      {canEdit && <TransactionDialog type={dialogType} onClose={() => setDialogType(null)} />}
-
-      <ConfirmDialog
-        open={!!removeTarget}
-        title="Excluir lançamento"
-        message={`Excluir "${removeTarget?.title ?? ""}" do caixa do evento?`}
-        onConfirm={handleConfirmRemove}
-        onClose={() => setRemoveTarget(undefined)}
-      />
+      {canEdit && <TransactionDialog open={isFormOpen} transaction={editing} onClose={() => setIsFormOpen(false)} />}
     </section>
   );
 };

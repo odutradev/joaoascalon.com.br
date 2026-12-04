@@ -146,24 +146,29 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     );
   };
 
-  const handleAddTransaction = async (data: EventTransactionFormData) => {
+  const handleSaveTransaction = async (data: EventTransactionFormData, transactionId?: string) => {
     await saveEvent(
-      (current) => ({ ...current, transactions: [...current.transactions, { ...data, id: createId() }] }),
+      (current) => ({
+        ...current,
+        transactions: transactionId
+          ? current.transactions.map((transaction) => (transaction.id === transactionId ? { ...data, id: transactionId } : transaction))
+          : [...current.transactions, { ...data, id: createId() }]
+      }),
       {
-        pending: "Lançando no caixa...",
-        success: data.type === "entry" ? "Entrada lançada" : "Saída lançada",
-        error: "Erro ao lançar no caixa"
+        pending: "Salvando...",
+        success: transactionId ? "Movimentação atualizada" : data.type === "entry" ? "Entrada lançada" : "Saída lançada",
+        error: "Erro ao salvar"
       }
     );
   };
 
-  const handleRemoveTransaction = (transactionId: string) => {
-    saveEvent(
+  const handleRemoveTransaction = async (transactionId: string) => {
+    await saveEvent(
       (current) => ({
         ...current,
         transactions: current.transactions.filter((transaction) => transaction.id !== transactionId)
       }),
-      { pending: "Removendo lançamento...", success: "Lançamento removido", error: "Erro ao remover lançamento" }
+      { pending: "Excluindo...", success: "Movimentação excluída", error: "Erro ao excluir" }
     );
   };
 
@@ -198,7 +203,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     handleAddParticipants,
     handleRemoveParticipant,
     handleChangeStatus,
-    handleAddTransaction,
+    handleSaveTransaction,
     handleRemoveTransaction,
     handleExport
   };

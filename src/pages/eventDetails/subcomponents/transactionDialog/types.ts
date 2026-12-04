@@ -1,11 +1,13 @@
-import type { EventTransactionType } from "@utils/types/models/event";
+import type { EventTransaction, EventTransactionType } from "@utils/types/models/event";
 
 export interface TransactionDialogProps {
-  type: EventTransactionType | null;
+  open: boolean;
+  transaction?: EventTransaction;
   onClose: () => void;
 }
 
 export interface TransactionFormState {
+  type: EventTransactionType;
   title: string;
   amount: string;
   category: string;
