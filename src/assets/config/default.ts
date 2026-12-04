@@ -8,7 +8,7 @@ interface DefaultConfig {
 };
 
 const production = import.meta.env.VITE_PRODUCTION == 'true';
-const title = import.meta.env.VITE_TITLE || 'Scout Treasury';
+const title = import.meta.env.VITE_TITLE || 'joaoascalon.com.br';
 const baseURL = import.meta.env.VITE_BASEURL;
 
 const defaultConfig: DefaultConfig = production ? {

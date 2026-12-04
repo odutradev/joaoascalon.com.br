@@ -1,6 +1,6 @@
 {
-  "projectName": "scout-treasury",
-  "outputPath": "scout-treasury-merged.txt",
+  "projectName": "joaoascalon.com.br",
+  "outputPath": "joaoascalon-merged.txt",
   "port": 9876,
   "useGitignore": true,
   "ignorePatterns": [
