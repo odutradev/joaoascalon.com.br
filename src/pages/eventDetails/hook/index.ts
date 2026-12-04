@@ -61,7 +61,12 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     return event.data.participants
       .map((participant) => {
         const member = membersById.get(participant.memberId);
-        return { ...participant, member, name: member?.data.name ?? "Cadastro removido" };
+        return {
+          ...participant,
+          member,
+          isExternal: !!participant.externalName,
+          name: member?.data.name ?? participant.externalName ?? "Cadastro removido"
+        };
       })
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   }, [event, members]);
@@ -122,6 +127,16 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     );
   };
 
+  const handleAddExternalParticipant = async (name: string) => {
+    await saveEvent(
+      (current) => ({
+        ...current,
+        participants: [...current.participants, { memberId: createId(), externalName: name, status: "pending" }]
+      }),
+      { pending: "Adicionando participante...", success: "Participante externo adicionado", error: "Erro ao adicionar participante" }
+    );
+  };
+
   const handleRemoveParticipant = (memberId: string) => {
     saveEvent(
       (current) => ({
@@ -138,7 +153,12 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
         ...current,
         participants: current.participants.map((participant) =>
           participant.memberId === memberId
-            ? { memberId, status, ...(status === "paid" && { paidAt: new Date().toISOString() }) }
+            ? {
+                memberId,
+                ...(participant.externalName && { externalName: participant.externalName }),
+                status,
+                ...(status === "paid" && { paidAt: new Date().toISOString() })
+              }
             : participant
         )
       }),
@@ -201,6 +221,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     handleUpdateInfo,
     handleDeleteEvent,
     handleAddParticipants,
+    handleAddExternalParticipant,
     handleRemoveParticipant,
     handleChangeStatus,
     handleSaveTransaction,

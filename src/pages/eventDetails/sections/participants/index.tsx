@@ -82,7 +82,7 @@ const ParticipantsSection = () => {
         <EmptyState
           icon={GroupsOutlined}
           title="Ninguém no evento ainda"
-          description="Puxe as pessoas da lista geral. Todas entram como pendentes."
+          description="Adicione pessoas da lista geral ou externos. Todos entram como pendentes."
           action={
             canEdit && (
               <Button variant="contained" startIcon={<GroupAdd />} onClick={() => setIsAddOpen(true)}>
@@ -135,16 +135,17 @@ const ParticipantsSection = () => {
               {visibleRows.map((row) => {
                 const statusOption = participantStatusOptions.find((option) => option.value === row.status);
                 const registration = row.member?.data.scoutRegistration;
+                const details = row.isExternal ? "Externo" : registration && `Registro ${registration}`;
                 return (
                   <ListRow key={row.memberId} sx={{ flexWrap: { xs: "wrap", sm: "nowrap" } }}>
                     <Avatar sx={{ width: 36, height: 36, fontSize: "0.8125rem", fontWeight: 600 }}>{getInitials(row.name)}</Avatar>
                     <RowText>
-                      <Typography fontWeight={500} noWrap color={row.member ? "text.primary" : "text.disabled"}>
+                      <Typography fontWeight={500} noWrap color={row.member || row.isExternal ? "text.primary" : "text.disabled"}>
                         {row.name}
                       </Typography>
-                      {registration && (
+                      {details && (
                         <Typography variant="body2" color="text.secondary">
-                          Registro {registration}
+                          {details}
                         </Typography>
                       )}
                     </RowText>
@@ -196,7 +197,11 @@ const ParticipantsSection = () => {
       <ConfirmDialog
         open={!!removeTarget}
         title="Remover do evento"
-        message={`Remover ${removeTarget?.name ?? ""} deste evento? O cadastro geral não é alterado.`}
+        message={
+          removeTarget?.isExternal
+            ? `Remover ${removeTarget.name} deste evento?`
+            : `Remover ${removeTarget?.name ?? ""} deste evento? O cadastro geral não é alterado.`
+        }
         confirmText="Remover"
         onConfirm={handleConfirmRemove}
         onClose={() => setRemoveTarget(undefined)}

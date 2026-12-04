@@ -6,6 +6,7 @@ export type EventTransactionType = "entry" | "exit";
 
 export interface EventParticipant {
   memberId: string;
+  externalName?: string;
   status: ParticipantStatus;
   paidAt?: string;
 }

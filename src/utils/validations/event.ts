@@ -18,6 +18,12 @@ export const eventSchema = z.object({
 export type EventFormInput = z.input<typeof eventSchema>;
 export type EventFormData = z.output<typeof eventSchema>;
 
+export const externalParticipantSchema = z.object({
+  name: z.string().trim().min(2, "Informe o nome").max(80, "Máximo de 80 caracteres")
+});
+
+export type ExternalParticipantFormData = z.output<typeof externalParticipantSchema>;
+
 export const eventTransactionSchema = z.object({
   type: z.enum(["entry", "exit"]),
   title: z.string().trim().min(2, "Descrição deve ter pelo menos 2 caracteres").max(100, "Descrição muito longa"),

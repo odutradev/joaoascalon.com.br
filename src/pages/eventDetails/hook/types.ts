@@ -16,6 +16,7 @@ export interface EventDetailsStore {
 
 export interface ParticipantRow extends EventParticipant {
   name: string;
+  isExternal: boolean;
   member?: MemberRecord;
 }
 
@@ -34,6 +35,7 @@ export interface UseEventDetailsPage {
   handleUpdateInfo: (data: EventFormData) => Promise<void>;
   handleDeleteEvent: () => void;
   handleAddParticipants: (memberIds: string[]) => Promise<void>;
+  handleAddExternalParticipant: (name: string) => Promise<void>;
   handleRemoveParticipant: (memberId: string) => void;
   handleChangeStatus: (memberId: string, status: ParticipantStatus) => void;
   handleSaveTransaction: (data: EventTransactionFormData, transactionId?: string) => Promise<void>;
