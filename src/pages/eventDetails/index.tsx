@@ -14,7 +14,7 @@ import SummarySection from "./sections/summary";
 import EventDetailsSkeleton from "./skeleton";
 import useEventDetailsStore from "./hook/store";
 import useEventDetailsPage from "./hook";
-import { TabsBar } from "./styles";
+import { EventInfo, TabsBar } from "./styles";
 
 import type { EventFormData } from "@utils/validations/event";
 
@@ -47,7 +47,7 @@ const EventDetailsPage = () => {
     setIsDeleteOpen(true);
   };
 
-  const subtitle = [formatDate(event.data.date), `${formatCurrency(event.data.pricePerPerson)} por pessoa`, event.data.description]
+  const info = [formatDate(event.data.date), `${formatCurrency(event.data.pricePerPerson)} por pessoa`, event.data.description]
     .filter(Boolean)
     .join(" · ");
 
@@ -55,9 +55,8 @@ const EventDetailsPage = () => {
     <>
       <PageHeader
         title={event.data.title}
-        subtitle={subtitle}
         backTo="/events"
-        backLabel="Eventos"
+        backLabel="Voltar para eventos"
         actions={
           canEdit && (
             <Button variant="outlined" color="inherit" startIcon={<EditOutlined />} onClick={() => setIsEditOpen(true)}>
@@ -66,6 +65,8 @@ const EventDetailsPage = () => {
           )
         }
       />
+
+      <EventInfo>{info}</EventInfo>
 
       <SummarySection />
 

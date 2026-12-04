@@ -54,7 +54,7 @@ const DataManagement = () => {
 
   return (
     <>
-      <PageHeader title="Dados" subtitle={`${totalDocuments} registros salvos no PocketRun`} />
+      <PageHeader title="Dados" />
 
       <PageSection>
         <CardGrid maxColumns={2}>

@@ -1,4 +1,4 @@
-import { Button, Fab, IconButton, InputAdornment, TextField, Typography } from "@mui/material";
+import { Button, Fab, IconButton, InputAdornment, TextField } from "@mui/material";
 import { Add, ChevronLeft, ChevronRight, ReceiptLongOutlined, Search } from "@mui/icons-material";
 
 import TransactionFormDialog from "@components/transactionFormDialog";
@@ -15,7 +15,7 @@ import Errors from "@components/errors";
 import { formatCurrency, formatMonth } from "@utils/functions/format";
 import CashManagementSkeleton from "./skeleton";
 import useCashManagementPage from "./hook";
-import { MobileFab, MonthSwitcher } from "./styles";
+import { MobileFab, MonthLabel, MonthSwitcher, NewButton } from "./styles";
 
 import type { CashFilter } from "./hook/types";
 
@@ -60,25 +60,24 @@ const CashManagement = () => {
       <PageHeader
         title="Caixa"
         actions={
-          canEdit && (
-            <Button variant="contained" startIcon={<Add />} onClick={() => handleOpenCreate()} sx={{ display: { xs: "none", sm: "inline-flex" } }}>
-              Nova movimentação
-            </Button>
-          )
+          <>
+            <MonthSwitcher>
+              <IconButton size="small" onClick={() => handleChangeMonth(-1)} aria-label="Mês anterior">
+                <ChevronLeft />
+              </IconButton>
+              <MonthLabel aria-live="polite">{formatMonth(month)}</MonthLabel>
+              <IconButton size="small" onClick={() => handleChangeMonth(1)} aria-label="Próximo mês">
+                <ChevronRight />
+              </IconButton>
+            </MonthSwitcher>
+            {canEdit && (
+              <NewButton variant="contained" startIcon={<Add />} onClick={() => handleOpenCreate()}>
+                Nova movimentação
+              </NewButton>
+            )}
+          </>
         }
       />
-
-      <MonthSwitcher>
-        <IconButton onClick={() => handleChangeMonth(-1)} aria-label="Mês anterior">
-          <ChevronLeft />
-        </IconButton>
-        <Typography fontWeight={600} aria-live="polite">
-          {formatMonth(month)}
-        </Typography>
-        <IconButton onClick={() => handleChangeMonth(1)} aria-label="Próximo mês">
-          <ChevronRight />
-        </IconButton>
-      </MonthSwitcher>
 
       <StatsGrid columns={5} featured="first" gutterBottom>
         <StatCard

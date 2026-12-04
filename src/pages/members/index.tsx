@@ -54,7 +54,6 @@ const MembersPage = () => {
     <>
       <PageHeader
         title="Pessoas"
-        subtitle={`${members.length} cadastrada${members.length === 1 ? "" : "s"} · a lista usada em todos os eventos`}
         actions={
           canEdit && (
             <Button variant="contained" startIcon={<PersonAdd />} onClick={handleOpenCreate}>

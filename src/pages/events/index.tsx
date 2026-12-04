@@ -21,7 +21,6 @@ const EventsPage = () => {
     <>
       <PageHeader
         title="Eventos"
-        subtitle="Participantes, pagamentos e caixa de cada atividade"
         actions={
           canEdit && (
             <Button variant="contained" startIcon={<Add />} onClick={handleOpenForm}>
