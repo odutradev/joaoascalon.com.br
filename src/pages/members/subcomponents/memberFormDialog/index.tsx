@@ -82,7 +82,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: 
             error={!!errors.cpf}
             helperText={errors.cpf}
             placeholder="000.000.000-00"
-            slotProps={{ htmlInput: { inputMode: "numeric" } }}
+            slotProps={{ htmlInput: { inputMode: "numeric", autoComplete: "off" } }}
             fullWidth
           />
           <TextField
@@ -102,7 +102,7 @@ const MemberFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: 
             error={!!errors.scoutRegistration}
             helperText={errors.scoutRegistration ?? "6 dígitos, ex: 869824"}
             placeholder="869824"
-            slotProps={{ htmlInput: { inputMode: "numeric" } }}
+            slotProps={{ htmlInput: { inputMode: "numeric", autoComplete: "off" } }}
             fullWidth
           />
         </FieldsGrid>
