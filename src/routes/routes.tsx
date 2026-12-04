@@ -19,7 +19,6 @@ export const publicRoutes: AppRoute[] = [
   { path: "/not-found", element: <NotFoundPage /> }
 ];
 
-// Rotas dentro do layout com menu; requiredRole restringe a página a um cargo
 export const privateRoutes: AppRoute[] = [
   { path: "/home", element: <HomePage /> },
   { path: "/cash-management", element: <CashManagementPage /> },

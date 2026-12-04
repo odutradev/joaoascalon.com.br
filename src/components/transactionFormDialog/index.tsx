@@ -29,7 +29,6 @@ import type { TransactionFormDialogProps, TransactionFormState } from "./types";
 import type { Transaction, TransactionType } from "@utils/types/models/transaction";
 import type { FieldErrors } from "@utils/functions/validation";
 
-// Mês selecionado no caixa vira o dia 15 dele; no mês atual, hoje
 const defaultDate = (month?: Date) => {
   if (!month || isSameMonth(new Date().toISOString(), month)) return todayInputValue();
   return toDateInputValue(new Date(month.getFullYear(), month.getMonth(), 15, 12).toISOString());
@@ -107,22 +106,20 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
     };
 
     setIsSubmitting(true);
-    try {
-      await runAction({
-        action: async () => (transaction ? await updateTransaction(transaction, data) : await createTransaction(data)),
-        toastMessages: {
-          pending: "Salvando...",
-          success: transaction ? "Movimentação atualizada" : isEntry ? "Entrada lançada" : "Saída lançada",
-          error: "Erro ao salvar"
-        },
-        callback: onSaved
-      });
-      onClose();
-    } catch {
-      // o toast de erro já avisou; o formulário fica aberto para tentar de novo
-    } finally {
-      setIsSubmitting(false);
-    }
+    const isSaved = await runAction({
+      action: async () => (transaction ? await updateTransaction(transaction, data) : await createTransaction(data)),
+      toastMessages: {
+        pending: "Salvando...",
+        success: transaction ? "Movimentação atualizada" : isEntry ? "Entrada lançada" : "Saída lançada",
+        error: "Erro ao salvar"
+      },
+      callback: onSaved
+    }).then(
+      () => true,
+      () => false
+    );
+    setIsSubmitting(false);
+    if (isSaved) onClose();
   };
 
   const handleDelete = async () => {

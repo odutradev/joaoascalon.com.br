@@ -18,7 +18,6 @@ const blink = keyframes`
   94% { transform: scaleY(0.1); }
 `;
 
-// As animações mexem nas partes do SVG pelos ids que ele já traz (#arm-right, #eyes)
 export const Root = styled("span", {
   shouldForwardProp: (prop) => !String(prop).startsWith("$")
 })<MascotRootProps>`

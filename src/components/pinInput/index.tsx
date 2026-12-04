@@ -13,7 +13,6 @@ const PinInput = ({ length = 5, onComplete, onChange, error, disabled }: PinInpu
     inputRefs.current[0]?.focus();
   }, []);
 
-  // PIN errado: limpa e volta para o primeiro dígito
   useEffect(() => {
     if (!error) return;
     setPin(Array(length).fill(""));

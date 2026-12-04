@@ -6,7 +6,6 @@ export interface CollectionInfo {
   count: number;
 }
 
-// Backup do projeto: coleção -> lista de documentos exportados
 export type ProjectBackup = Record<string, unknown[]>;
 
 export interface ImportResult {

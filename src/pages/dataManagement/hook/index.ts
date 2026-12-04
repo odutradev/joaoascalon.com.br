@@ -65,7 +65,6 @@ const useDataManagementPage = (): UseDataManagementPage => {
     }).catch(() => undefined);
   };
 
-  // O import cria documentos novos: restaurar sobre dados existentes duplica registros
   const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";

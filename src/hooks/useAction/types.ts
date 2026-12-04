@@ -6,7 +6,6 @@ export interface ToastMessages {
     error: string;
 };
 
-// A ação pode devolver { error }: nesse caso o callback não roda, então ele só recebe o resultado de sucesso
 export interface UseActionProps<T = unknown> {
     toastMessages?: Partial<ToastMessages>;
     onError?: (error: Error) => void;

@@ -17,7 +17,6 @@ export const getEventSummary = (event: ScoutEvent): EventSummary => {
     .filter((transaction) => transaction.type === "exit")
     .reduce((sum, transaction) => sum + transaction.amount, 0);
 
-  // A meta é comparada com o arrecadado (pagamentos + entradas avulsas), sem descontar as saídas
   const raised = paymentsTotal + extraEntries;
   const goalProgress = event.goal > 0 ? (raised / event.goal) * 100 : 0;
 

@@ -2,7 +2,6 @@ import { styled } from "@mui/material/styles";
 
 import Mascot from "@components/mascot";
 
-// Tela cheia, sem menu e sem rolagem
 export const Container = styled("main")`
   display: flex;
   flex-direction: column;
@@ -17,7 +16,6 @@ export const Container = styled("main")`
   background-color: ${({ theme }) => theme.palette.background.default};
 `;
 
-// "&&" vence o tamanho fixo do componente Mascot
 export const HeroMascot = styled(Mascot)`
   && {
     --mascot-height: min(46dvh, 360px);

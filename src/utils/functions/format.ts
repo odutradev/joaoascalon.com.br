@@ -1,7 +1,6 @@
 export const formatCurrency = (value: number): string =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
 
-// Datas "yyyy-mm-dd" são formatadas sem passar por Date para não sofrer com fuso horário
 export const formatDate = (value?: string): string => {
   if (!value) return "-";
   const [year, month, day] = value.slice(0, 10).split("-");
@@ -37,7 +36,6 @@ export const formatMonth = (date: Date): string => `${monthNames[date.getMonth()
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-// ISO -> "yyyy-mm-dd" no fuso local, para inputs de data
 export const toDateInputValue = (iso?: string): string => {
   if (!iso) return "";
   const date = new Date(iso);
@@ -45,7 +43,6 @@ export const toDateInputValue = (iso?: string): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
-// "yyyy-mm-dd" -> ISO ao meio-dia local, para a data não virar o dia anterior em outro fuso
 export const fromDateInputValue = (value: string): string => {
   const [year, month, day] = value.split("-").map(Number);
   return new Date(year, month - 1, day, 12).toISOString();
@@ -56,7 +53,6 @@ export const isSameMonth = (iso: string, month: Date): boolean => {
   return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
 };
 
-// Rótulo do dia para agrupar listas: "Hoje", "Ontem" ou "12 de novembro"
 export const formatDayLabel = (iso: string): string => {
   const date = new Date(iso);
   const today = new Date();

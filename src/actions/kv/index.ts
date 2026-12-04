@@ -5,7 +5,6 @@ import type { DeletedOrError, KvFilters, KvPage, KvRecord, TypeOrError } from "@
 
 const pageLimit = 500;
 
-// Lê a coleção inteira, página por página (o KV devolve no máximo 500 por chamada)
 export const listDocuments = async <T>(collection: string, filters: KvFilters = {}): TypeOrError<KvRecord<T>[]> => {
   try {
     const documents: KvRecord<T>[] = [];
@@ -43,7 +42,6 @@ export const createDocument = async <T>(collection: string, data: T): TypeOrErro
   }
 };
 
-// Substitui o `data` inteiro: campos removidos no app também somem no servidor
 export const replaceDocument = async <T>(collection: string, id: string, data: T): TypeOrError<KvRecord<T>> => {
   try {
     const response = await api.put<KvRecord<T>>(`/kv/${collection}/replace/${id}`, { data });

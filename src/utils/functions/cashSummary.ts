@@ -4,7 +4,6 @@ import type { CashSummary, TransactionRecord } from "@utils/types/models/transac
 
 const sum = (records: TransactionRecord[]) => records.reduce((total, record) => total + record.data.amount, 0);
 
-// Resumo do caixa geral: o mês considera só o que foi confirmado; pendentes aparecem à parte
 export const getCashSummary = (transactions: TransactionRecord[], month: Date): CashSummary => {
   const confirmed = transactions.filter(({ data }) => data.completed);
   const monthRecords = transactions.filter(({ data }) => isSameMonth(data.createdAt, month));

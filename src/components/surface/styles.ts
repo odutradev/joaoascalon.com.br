@@ -1,6 +1,5 @@
 import { styled } from "@mui/material/styles";
 
-// Só define padding quando pedido, para não sobrescrever o padding de quem estende a superfície
 export const Container = styled("div", {
   shouldForwardProp: (prop) => prop !== "$padded"
 })<{ $padded: boolean }>`

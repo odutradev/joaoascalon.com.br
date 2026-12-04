@@ -2,8 +2,6 @@ import { create } from "zustand";
 
 import type { EventDetailsStore } from "./types";
 
-// Estado da página compartilhado entre o index, as seções e os subcomponentes.
-// Sem persistência: os dados sempre vêm da API ao abrir a página.
 const useEventDetailsStore = create<EventDetailsStore>()((set) => ({
   event: null,
   members: [],

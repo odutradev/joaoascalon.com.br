@@ -17,7 +17,6 @@ const matchesFilter = (record: TransactionRecord, filter: CashFilter) => {
   return record.data.type === filter;
 };
 
-// Agrupa por dia mantendo a ordem (já vem da mais recente para a mais antiga)
 const groupByDay = (records: TransactionRecord[]): TransactionGroup[] =>
   records.reduce<TransactionGroup[]>((groups, record) => {
     const key = toDateInputValue(record.data.createdAt);

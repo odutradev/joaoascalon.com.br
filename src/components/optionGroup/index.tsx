@@ -5,7 +5,6 @@ import { Container } from "./styles";
 
 import type { OptionGroupProps } from "./types";
 
-// Título + botões de escolha única; ignora clique na opção já marcada
 const OptionGroup = <T extends string | number>({ label, value, options, onChange }: OptionGroupProps<T>) => {
   const labelId = useId();
 

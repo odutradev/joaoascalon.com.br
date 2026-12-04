@@ -73,7 +73,6 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
       .sort((a, b) => a.data.name.localeCompare(b.data.name, "pt-BR"));
   }, [event, members]);
 
-  // Atualiza a tela na hora e salva o evento completo; se falhar, recarrega do servidor
   const saveEvent = async (buildNext: (current: ScoutEvent) => ScoutEvent, toastMessages: Partial<ToastMessages>) => {
     const current = useEventDetailsStore.getState().event;
     if (!current) return;

@@ -1,8 +1,6 @@
-// Coloca um fundo sólido logo depois da tag <svg>, atrás de todo o desenho
 export const addSvgBackground = (svg: string, color: string): string =>
   svg.replace(/<svg\b[^>]*>/, (openTag) => `${openTag}<rect width="100%" height="100%" fill="${color}"/>`);
 
-// Define largura e altura na tag raiz para o navegador desenhar o SVG no tamanho pedido
 const setSvgSize = (svg: string, width: number, height: number): string =>
   svg.replace(/<svg\b/, `<svg width="${width}" height="${height}"`);
 

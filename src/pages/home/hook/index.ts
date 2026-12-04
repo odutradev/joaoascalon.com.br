@@ -45,7 +45,6 @@ const useHomePage = (): UseHomePage => {
   const summary = useMemo(() => getCashSummary(transactions, currentMonth), [transactions, currentMonth]);
   const recentTransactions = useMemo(() => transactions.slice(0, recentLimit), [transactions]);
 
-  // Eventos mais recentes primeiro, com o resumo de arrecadação de cada um
   const latestEvents = useMemo(
     () =>
       [...events]

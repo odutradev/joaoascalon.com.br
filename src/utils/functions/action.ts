@@ -1,6 +1,5 @@
 import axios from "axios";
 
-// Códigos de erro do KV do PocketRun traduzidos para o usuário
 const kvErrorMessages: Record<string, string> = {
   missing_access_token: "Token de acesso não configurado",
   invalid_access_token: "Token de acesso inválido ou revogado",

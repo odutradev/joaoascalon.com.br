@@ -17,7 +17,6 @@ export const Container = styled(Surface)`
   }
 `;
 
-// Xadrez para mostrar quando o fundo é transparente
 export const Thumb = styled("div", {
   shouldForwardProp: (prop) => prop !== "$background"
 })<{ $background: MascotBackground }>`

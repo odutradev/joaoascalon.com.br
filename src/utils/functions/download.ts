@@ -13,7 +13,6 @@ export const downloadFile = (content: BlobPart, fileName: string, mimeType: stri
 const escapeCsvCell = (value: string): string =>
   /[";\n]/.test(value) ? `"${value.replace(/"/g, "\"\"")}"` : value;
 
-// Separador ";" e BOM para o Excel em pt-BR abrir com acentos e colunas corretas
 export const buildCsv = (rows: string[][]): string =>
   "﻿" + rows.map((row) => row.map(escapeCsvCell).join(";")).join("\r\n");
 

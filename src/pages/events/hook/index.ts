@@ -33,7 +33,6 @@ const useEventsPage = (): UseEventsPage => {
     loadEvents();
   }, [loadEvents]);
 
-  // Eventos mais recentes primeiro
   const events = useMemo(
     () =>
       [...records]

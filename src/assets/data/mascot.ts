@@ -13,7 +13,6 @@ export const mascotColors: MascotColor[] = [
   { name: "Contorno", hex: "#2A1F1A", usage: "Linhas e detalhes" }
 ];
 
-// Cores de marca usadas fora do desenho (fundo da página inicial, destaques)
 export const mascotBrand = {
   purple: "#6A2785",
   purpleLight: "#A56CC1",
@@ -22,7 +21,6 @@ export const mascotBrand = {
   cream: "#FBF5EA"
 };
 
-// Largura em px de cada tamanho do componente; a altura segue a proporção da variante
 export const mascotSizes: Record<MascotSize, number> = {
   xs: 24,
   sm: 40,
@@ -31,7 +29,6 @@ export const mascotSizes: Record<MascotSize, number> = {
   xl: 200
 };
 
-// Proporção altura / largura de cada arquivo (viewBox 400x500 e 400x400)
 export const mascotAspectRatios: Record<MascotVariant, number> = {
   full: 1.25,
   badge: 1

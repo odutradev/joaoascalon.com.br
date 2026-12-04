@@ -11,7 +11,6 @@ export interface ResponseDeleted {
 
 export type DeletedOrError = TypeOrError<ResponseDeleted>;
 
-// Documento do KV do PocketRun: os campos da aplicação ficam sempre dentro de `data`
 export interface KvRecord<T> {
   id: string;
   appId: string;

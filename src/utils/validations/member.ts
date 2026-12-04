@@ -2,11 +2,8 @@ import { z } from "zod";
 
 import { isValidCpf, onlyDigits } from "@utils/functions/cpf";
 
-// Registro escoteiro: 6 dígitos, ex: 869824
 export const scoutRegistrationPattern = /^\d{6}$/;
 
-// Só o nome é obrigatório. Campos opcionais vazios seguem como "" para que,
-// ao editar, apagar um valor também apague no servidor.
 const isEmpty = (value: string) => value === "";
 
 export const memberSchema = z.object({

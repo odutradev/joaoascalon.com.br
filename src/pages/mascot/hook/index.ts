@@ -28,7 +28,6 @@ const useMascotPage = (): UseMascotPage => {
   const sizeSuffix = exportOptions.format === "png" ? `-${exportOptions.width}` : "";
   const exportFileName = `joao-ascalon-${variantSlugs[exportOptions.variant]}${sizeSuffix}.${exportOptions.format}`;
 
-  // Os grupos de botões mandam null quando a opção já marcada é clicada de novo: mantém a atual
   const handlePreviewChange = <K extends keyof MascotPreviewOptions>(key: K, value: MascotPreviewOptions[K] | null) => {
     if (value !== null) setPreview({ [key]: value } as Partial<MascotPreviewOptions>);
   };

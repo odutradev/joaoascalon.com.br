@@ -3,7 +3,6 @@ import { createDocument, deleteDocument, listDocuments, replaceDocument } from "
 import type { Transaction, TransactionRecord, TransactionType } from "@utils/types/models/transaction";
 import type { TypeOrError } from "@utils/types/action";
 
-// Entradas e saídas ficam em coleções separadas, como no banco antigo
 export const transactionCollections: Record<TransactionType, string> = {
   entry: "transaction-entries",
   exit: "transaction-exits"
@@ -23,11 +22,9 @@ export const getAllTransactions = async (): TypeOrError<TransactionRecord[]> => 
 
 export const createTransaction = (data: Transaction) => createDocument(transactionCollections[data.type], data);
 
-// O tipo não muda na edição: a movimentação continua na coleção em que nasceu
 export const updateTransaction = (record: TransactionRecord, data: Transaction) =>
   replaceDocument(record.collectionName, record.id, { ...data, type: record.data.type });
 
-// confirmationDate undefined some do JSON enviado, então marcar como pendente limpa a data
 export const setTransactionCompleted = (record: TransactionRecord, completed: boolean) =>
   replaceDocument<Transaction>(record.collectionName, record.id, {
     ...record.data,

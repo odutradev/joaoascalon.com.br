@@ -8,8 +8,6 @@ export type ExitCategory = "equipamentos" | "transporte" | "manutencao" | "mater
 
 export type TransactionCategory = EntryCategory | ExitCategory;
 
-// `createdAt` dentro de `data` é a data da movimentação (pode ser retroativa),
-// diferente do `createdAt` do documento, que é quando ele foi gravado
 export interface Transaction {
   type: TransactionType;
   title: string;
