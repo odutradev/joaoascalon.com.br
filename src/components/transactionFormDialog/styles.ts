@@ -16,12 +16,6 @@ export const AmountField = styled(TextField)`
   }
 `;
 
-export const CategoryChips = styled("div")`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${({ theme }) => theme.spacing(1)};
-`;
-
 export const Row = styled("div")`
   display: flex;
   flex-direction: column;

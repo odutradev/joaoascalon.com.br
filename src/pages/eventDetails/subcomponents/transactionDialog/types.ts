@@ -8,5 +8,6 @@ export interface TransactionDialogProps {
 export interface TransactionFormState {
   title: string;
   amount: string;
+  category: string;
   date: string;
 }

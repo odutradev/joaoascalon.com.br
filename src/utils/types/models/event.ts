@@ -15,6 +15,7 @@ export interface EventTransaction {
   type: EventTransactionType;
   title: string;
   amount: number;
+  category?: string;
   date: string;
 }
 

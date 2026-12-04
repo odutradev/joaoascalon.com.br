@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { getAllTransactions, setTransactionCompleted } from "@actions/transactions";
-import { categoryLabels } from "@assets/data/transactionCategories";
 import { formatDayLabel, isSameMonth, normalizeSearch, toDateInputValue } from "@utils/functions/format";
 import { getCashSummary } from "@utils/functions/cashSummary";
 import runAction from "@hooks/useAction";
+import useCategories from "@hooks/useCategories";
 import useAuthStore from "@stores/auth";
 
 import type { ChangeEvent } from "react";
@@ -28,6 +28,7 @@ const groupByDay = (records: TransactionRecord[]): TransactionGroup[] =>
 
 const useCashManagementPage = (): UseCashManagementPage => {
   const { canEdit } = useAuthStore();
+  const { getCategoryLabel } = useCategories();
 
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,10 +71,10 @@ const useCashManagementPage = (): UseCashManagementPage => {
         matchesFilter(record, filter) &&
         (!term ||
           normalizeSearch(record.data.title).includes(term) ||
-          normalizeSearch(categoryLabels[record.data.category] ?? "").includes(term))
+          normalizeSearch(getCategoryLabel("cash", record.data.type, record.data.category)).includes(term))
     );
     return groupByDay(visible);
-  }, [monthTransactions, filter, search]);
+  }, [monthTransactions, filter, search, getCategoryLabel]);
 
   const counts: Record<CashFilter, number> = useMemo(
     () => ({

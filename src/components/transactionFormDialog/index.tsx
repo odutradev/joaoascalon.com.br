@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   Button,
-  Chip,
   Collapse,
   Dialog,
   DialogActions,
@@ -17,13 +16,14 @@ import {
 import { ExpandMore } from "@mui/icons-material";
 
 import { createTransaction, deleteTransaction, updateTransaction } from "@actions/transactions";
-import { transactionCategories } from "@assets/data/transactionCategories";
 import { fromDateInputValue, isSameMonth, toDateInputValue, todayInputValue } from "@utils/functions/format";
 import { getFieldErrors } from "@utils/functions/validation";
 import { transactionSchema } from "@utils/validations/transaction";
 import ConfirmDialog from "@components/confirmDialog";
+import CategoryPicker from "@components/categoryPicker";
+import useCategories from "@hooks/useCategories";
 import runAction from "@hooks/useAction";
-import { AmountField, CategoryChips, Fields, Row } from "./styles";
+import { AmountField, Fields, Row } from "./styles";
 
 import type { TransactionFormDialogProps, TransactionFormState } from "./types";
 import type { Transaction, TransactionType } from "@utils/types/models/transaction";
@@ -34,11 +34,11 @@ const defaultDate = (month?: Date) => {
   return toDateInputValue(new Date(month.getFullYear(), month.getMonth(), 15, 12).toISOString());
 };
 
-const emptyForm = (type: TransactionType, month?: Date): TransactionFormState => ({
+const emptyForm = (type: TransactionType, category: string, month?: Date): TransactionFormState => ({
   type,
   title: "",
   amount: "",
-  category: transactionCategories[type][0].value,
+  category,
   date: defaultDate(month),
   completed: true,
   dueDate: "",
@@ -46,7 +46,10 @@ const emptyForm = (type: TransactionType, month?: Date): TransactionFormState =>
 });
 
 const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defaultMonth, onClose, onSaved }: TransactionFormDialogProps) => {
-  const [form, setForm] = useState<TransactionFormState>(() => emptyForm(defaultType));
+  const { getCategoryOptions } = useCategories();
+  const firstCategory = (type: TransactionType) => getCategoryOptions("cash", type)[0]?.key ?? "";
+
+  const [form, setForm] = useState<TransactionFormState>(() => emptyForm(defaultType, firstCategory(defaultType)));
   const [errors, setErrors] = useState<FieldErrors<TransactionFormState>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -72,10 +75,10 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
       });
       setShowDetails(!!(data.dueDate || data.description));
     } else {
-      setForm(emptyForm(defaultType, defaultMonth));
+      setForm(emptyForm(defaultType, getCategoryOptions("cash", defaultType)[0]?.key ?? "", defaultMonth));
       setShowDetails(false);
     }
-  }, [open, transaction, defaultType, defaultMonth]);
+  }, [open, transaction, defaultType, defaultMonth, getCategoryOptions]);
 
   const updateField = <K extends keyof TransactionFormState>(field: K, value: TransactionFormState[K]) => {
     setForm((previous) => ({ ...previous, [field]: value }));
@@ -84,7 +87,7 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
 
   const handleTypeChange = (_: unknown, type: TransactionType | null) => {
     if (!type) return;
-    setForm((previous) => ({ ...previous, type, category: transactionCategories[type][0].value }));
+    setForm((previous) => ({ ...previous, type, category: firstCategory(type) }));
   };
 
   const handleSubmit = async () => {
@@ -138,7 +141,7 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <Dialog open={open} onClose={onClose}>
         <DialogTitle>{title}</DialogTitle>
         <DialogContent>
           <Fields>
@@ -178,22 +181,12 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
               fullWidth
             />
 
-            <CategoryChips role="radiogroup" aria-label="Categoria">
-              {transactionCategories[form.type].map((option) => {
-                const isSelected = form.category === option.value;
-                return (
-                  <Chip
-                    key={option.value}
-                    label={option.label}
-                    role="radio"
-                    aria-checked={isSelected}
-                    color={isSelected ? "primary" : "default"}
-                    variant={isSelected ? "filled" : "outlined"}
-                    onClick={() => updateField("category", option.value)}
-                  />
-                );
-              })}
-            </CategoryChips>
+            <CategoryPicker
+              options={getCategoryOptions("cash", form.type)}
+              value={form.category}
+              onChange={(key) => updateField("category", key)}
+              error={errors.category}
+            />
 
             <Row>
               <TextField

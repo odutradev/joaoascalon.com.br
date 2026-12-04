@@ -6,6 +6,9 @@ import { getFieldErrors } from "@utils/functions/validation";
 import { todayInputValue } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import FieldsGrid from "@components/fieldsGrid";
+import CategoryPicker from "@components/categoryPicker";
+import useCategories from "@hooks/useCategories";
+import { FullRow } from "./styles";
 
 import type { ChangeEvent } from "react";
 import type { TransactionDialogProps, TransactionFormState } from "./types";
@@ -13,8 +16,9 @@ import type { FieldErrors } from "@utils/functions/validation";
 
 const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
   const { handleAddTransaction } = useEventDetailsPage();
+  const { getCategoryOptions } = useCategories();
 
-  const [form, setForm] = useState<TransactionFormState>({ title: "", amount: "", date: todayInputValue() });
+  const [form, setForm] = useState<TransactionFormState>({ title: "", amount: "", category: "", date: todayInputValue() });
   const [errors, setErrors] = useState<FieldErrors<TransactionFormState>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,8 +27,13 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
   useEffect(() => {
     if (!type) return;
     setErrors({});
-    setForm({ title: "", amount: "", date: todayInputValue() });
-  }, [type]);
+    setForm({ title: "", amount: "", category: getCategoryOptions("event", type)[0]?.key ?? "", date: todayInputValue() });
+  }, [type, getCategoryOptions]);
+
+  const handleCategoryChange = (category: string) => {
+    setForm((previous) => ({ ...previous, category }));
+    setErrors((previous) => ({ ...previous, category: undefined }));
+  };
 
   const handleChange = (field: keyof TransactionFormState) => (event: ChangeEvent<HTMLInputElement>) => {
     setForm((previous) => ({ ...previous, [field]: event.target.value }));
@@ -47,7 +56,7 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
   };
 
   return (
-    <Dialog open={!!type} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog open={!!type} onClose={onClose}>
       <DialogTitle>{isEntry ? "Nova entrada no caixa" : "Nova saída do caixa"}</DialogTitle>
       <DialogContent>
         <FieldsGrid>
@@ -61,6 +70,11 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
             fullWidth
             autoFocus
           />
+          {type && (
+            <FullRow>
+              <CategoryPicker options={getCategoryOptions("event", type)} value={form.category} onChange={handleCategoryChange} error={errors.category} />
+            </FullRow>
+          )}
           <TextField
             label="Valor"
             type="number"

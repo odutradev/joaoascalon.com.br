@@ -1,9 +1,9 @@
 import { Chip, IconButton, Tooltip, Typography } from "@mui/material";
 import { ArrowDownwardRounded, ArrowUpwardRounded, CheckRounded } from "@mui/icons-material";
 
-import { categoryLabels } from "@assets/data/transactionCategories";
 import { ListRow, RowText } from "@components/listCard/styles";
 import { formatCurrency, formatDayLabel } from "@utils/functions/format";
+import useCategories from "@hooks/useCategories";
 import { Amount, TypeIcon } from "./styles";
 
 import type { MouseEvent } from "react";
@@ -11,8 +11,9 @@ import type { TransactionRowProps } from "./types";
 
 const TransactionRow = ({ record, showDate = false, onClick, onConfirm }: TransactionRowProps) => {
   const { type, title, amount, category, completed, createdAt } = record.data;
+  const { getCategoryLabel } = useCategories();
   const isEntry = type === "entry";
-  const details = [categoryLabels[category] ?? category, showDate && formatDayLabel(createdAt)].filter(Boolean).join(" · ");
+  const details = [getCategoryLabel("cash", type, category), showDate && formatDayLabel(createdAt)].filter(Boolean).join(" · ");
 
   const handleConfirm = (event: MouseEvent) => {
     event.stopPropagation();

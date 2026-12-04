@@ -1,4 +1,4 @@
-import type { TransactionCategory, TransactionRecord, TransactionType } from "@utils/types/models/transaction";
+import type { TransactionRecord, TransactionType } from "@utils/types/models/transaction";
 
 export interface TransactionFormDialogProps {
   open: boolean;
@@ -13,7 +13,7 @@ export interface TransactionFormState {
   type: TransactionType;
   title: string;
   amount: string;
-  category: TransactionCategory;
+  category: string;
   date: string;
   completed: boolean;
   dueDate: string;

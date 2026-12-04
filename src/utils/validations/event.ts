@@ -25,6 +25,7 @@ export const eventTransactionSchema = z.object({
     .number({ invalid_type_error: "Informe um valor" })
     .positive("Valor deve ser positivo")
     .max(1000000, "Valor muito alto"),
+  category: z.string().min(1, "Escolha uma categoria"),
   date: z.string().min(1, "Data é obrigatória")
 });
 

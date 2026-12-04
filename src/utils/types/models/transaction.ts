@@ -2,17 +2,11 @@ import type { KvRecord } from "@utils/types/action";
 
 export type TransactionType = "entry" | "exit";
 
-export type EntryCategory = "mensalidades" | "arrecadacao" | "doacoes" | "eventos" | "vendas";
-
-export type ExitCategory = "equipamentos" | "transporte" | "manutencao" | "materiais" | "eventos";
-
-export type TransactionCategory = EntryCategory | ExitCategory;
-
 export interface Transaction {
   type: TransactionType;
   title: string;
   amount: number;
-  category: TransactionCategory;
+  category: string;
   completed: boolean;
   createdAt: string;
   confirmationDate?: string;

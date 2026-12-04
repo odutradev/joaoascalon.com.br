@@ -7,7 +7,7 @@ export const transactionSchema = z.object({
     .number({ invalid_type_error: "Informe o valor" })
     .positive("Informe um valor maior que zero")
     .max(1000000, "Valor muito alto"),
-  category: z.enum(["mensalidades", "arrecadacao", "doacoes", "eventos", "vendas", "equipamentos", "transporte", "manutencao", "materiais"]),
+  category: z.string().min(1, "Escolha uma categoria"),
   date: z.string().min(1, "Informe a data"),
   completed: z.boolean(),
   dueDate: z.string(),

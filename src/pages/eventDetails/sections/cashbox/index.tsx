@@ -9,6 +9,7 @@ import ConfirmDialog from "@components/confirmDialog";
 import ListCard from "@components/listCard";
 import { formatCurrency, formatDate } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
+import useCategories from "@hooks/useCategories";
 import TransactionDialog from "@pages/eventDetails/subcomponents/transactionDialog";
 import { Actions } from "./styles";
 
@@ -16,6 +17,7 @@ import type { EventTransaction, EventTransactionType } from "@utils/types/models
 
 const CashboxSection = () => {
   const { event, summary, canEdit, handleRemoveTransaction } = useEventDetailsPage();
+  const { getCategoryLabel } = useCategories();
 
   const [dialogType, setDialogType] = useState<EventTransactionType | null>(null);
   const [removeTarget, setRemoveTarget] = useState<EventTransaction>();
@@ -78,7 +80,8 @@ const CashboxSection = () => {
                   {transaction.title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {isEntry ? "Entrada" : "Saída"} · {formatDate(transaction.date)}
+                  {getCategoryLabel("event", transaction.type, transaction.category) || (isEntry ? "Entrada" : "Saída")} ·{" "}
+                  {formatDate(transaction.date)}
                 </Typography>
               </RowText>
               <Amount $tone={isEntry ? "success" : "default"} $isPending={false}>
