@@ -7,7 +7,7 @@ const EventDetailsSkeleton = () => (
     <Skeleton variant="text" width={260} height={48} />
     <Skeleton variant="text" width={220} sx={{ mb: 2 }} />
     <Skeleton variant="rounded" height={132} sx={{ mb: 1.5 }} />
-    <StatsGrid featured="first" gutterBottom>
+    <StatsGrid gutterBottom>
       {Array.from({ length: 3 }).map((_, index) => (
         <Skeleton key={index} variant="rounded" height={80} />
       ))}

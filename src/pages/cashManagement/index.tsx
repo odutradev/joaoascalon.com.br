@@ -79,7 +79,7 @@ const CashManagement = () => {
         }
       />
 
-      <StatsGrid columns={5} featured="first" gutterBottom>
+      <StatsGrid columns={5} gutterBottom>
         <StatCard
           label="Saldo atual"
           value={formatCurrency(summary.totalBalance)}

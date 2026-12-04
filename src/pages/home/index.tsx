@@ -33,7 +33,7 @@ const Home = () => {
     <>
       <PageSection aria-labelledby="month-title">
         <SectionHeader id="month-title" title={formatMonth(currentMonth)} action={seeAll("/cash-management")} />
-        <StatsGrid columns={4} featured="first">
+        <StatsGrid columns={4}>
           <StatCard
             label="Saldo atual"
             value={formatCurrency(summary.totalBalance)}

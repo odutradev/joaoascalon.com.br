@@ -55,7 +55,7 @@ const SummarySection = () => {
         </Typography>
       </GoalCard>
 
-      <StatsGrid featured="first" gutterBottom>
+      <StatsGrid gutterBottom>
         <StatCard
           label="Saldo do caixa"
           value={formatCurrency(summary.balance)}

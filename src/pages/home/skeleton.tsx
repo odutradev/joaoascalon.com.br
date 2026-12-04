@@ -7,7 +7,7 @@ const HomeSkeleton = () => (
   <div aria-busy="true" aria-label="Carregando início">
     <PageSection>
       <Skeleton variant="text" width={160} height={32} sx={{ mb: 1 }} />
-      <StatsGrid columns={4} featured="first">
+      <StatsGrid columns={4}>
         {Array.from({ length: 4 }).map((_, index) => (
           <Skeleton key={index} variant="rounded" height={88} />
         ))}

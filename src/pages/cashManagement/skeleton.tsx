@@ -5,7 +5,7 @@ import StatsGrid from "@components/statsGrid";
 const CashManagementSkeleton = () => (
   <div aria-busy="true" aria-label="Carregando caixa">
     <Skeleton variant="text" width={140} height={48} sx={{ mb: 3 }} />
-    <StatsGrid columns={5} featured="first" gutterBottom>
+    <StatsGrid columns={5} gutterBottom>
       {Array.from({ length: 5 }).map((_, index) => (
         <Skeleton key={index} variant="rounded" height={88} />
       ))}
