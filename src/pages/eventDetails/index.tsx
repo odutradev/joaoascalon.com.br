@@ -71,7 +71,7 @@ const EventDetailsPage = () => {
       <SummarySection />
 
       <TabsBar>
-        <Tabs value={tab} onChange={(_, value: DetailsTab) => setTab(value)} aria-label="Seções do evento">
+        <Tabs value={tab} onChange={(_, value: DetailsTab) => setTab(value)} variant="fullWidth" aria-label="Seções do evento">
           <Tab value="participants" label={`Participantes · ${summary.participantsCount}`} id="tab-participants" aria-controls="panel-participants" />
           <Tab value="cashbox" label="Caixa" id="tab-cashbox" aria-controls="panel-cashbox" />
         </Tabs>
