@@ -1,5 +1,5 @@
 import type { EventFormData, EventTransactionFormData } from "@utils/validations/event";
-import type { EventParticipant, EventRecord, EventSummary, ParticipantStatus } from "@utils/types/models/event";
+import type { EventClosureMode, EventParticipant, EventRecord, EventStatus, EventSummary, ParticipantStatus } from "@utils/types/models/event";
 import type { MemberRecord } from "@utils/types/models/member";
 
 export interface EventDetailsStore {
@@ -28,6 +28,9 @@ export interface UseEventDetailsPage {
   isLoading: boolean;
   error: string | null;
   canEdit: boolean;
+  canManage: boolean;
+  status: EventStatus;
+  isClosed: boolean;
   summary: EventSummary | null;
   participantRows: ParticipantRow[];
   availableMembers: MemberRecord[];
@@ -40,5 +43,7 @@ export interface UseEventDetailsPage {
   handleChangeStatus: (memberId: string, status: ParticipantStatus) => void;
   handleSaveTransaction: (data: EventTransactionFormData, transactionId?: string) => Promise<void>;
   handleRemoveTransaction: (transactionId: string) => Promise<void>;
+  handleChangeEventStatus: (status: EventStatus) => void;
+  handleCloseEvent: (mode: EventClosureMode) => Promise<void>;
   handleExport: (mode: ExportMode) => void;
 }

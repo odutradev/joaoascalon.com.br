@@ -22,7 +22,7 @@ import EmptyState from "@components/emptyState";
 import FilterGroup from "@components/filterGroup";
 import ListCard from "@components/listCard";
 import Toolbar from "@components/toolbar";
-import { getInitials, normalizeSearch } from "@utils/functions/format";
+import { formatCurrency, getInitials, normalizeSearch } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import AddParticipantsDialog from "@pages/eventDetails/subcomponents/addParticipantsDialog";
 import { RowActions, StatusGroup, ToolbarActions } from "./styles";
@@ -33,7 +33,7 @@ import type { ExportMode, ParticipantRow } from "@pages/eventDetails/hook/types"
 import type { ParticipantStatus } from "@utils/types/models/event";
 
 const ParticipantsSection = () => {
-  const { summary, participantRows, canEdit, handleChangeStatus, handleRemoveParticipant, handleExport } = useEventDetailsPage();
+  const { event, summary, participantRows, canEdit, handleChangeStatus, handleRemoveParticipant, handleExport } = useEventDetailsPage();
 
   const [filter, setFilter] = useState<ParticipantFilter>("all");
   const [search, setSearch] = useState("");
@@ -51,6 +51,8 @@ const ParticipantsSection = () => {
   }, [participantRows, filter, search]);
 
   if (!summary) return null;
+
+  const closure = event?.data.closure;
 
   const counts: Record<ParticipantFilter, number> = {
     all: summary.participantsCount,
@@ -135,7 +137,8 @@ const ParticipantsSection = () => {
               {visibleRows.map((row) => {
                 const statusOption = participantStatusOptions.find((option) => option.value === row.status);
                 const registration = row.member?.data.scoutRegistration;
-                const details = row.isExternal ? "Externo" : registration && `Registro ${registration}`;
+                const refund = closure?.mode === "distribute" && row.status === "paid" ? `Recebe ${formatCurrency(closure.amountPerRecipient ?? 0)}` : "";
+                const details = [row.isExternal ? "Externo" : registration && `Registro ${registration}`, refund].filter(Boolean).join(" · ");
                 return (
                   <ListRow key={row.memberId} sx={{ flexWrap: { xs: "wrap", sm: "nowrap" } }}>
                     <Avatar sx={{ width: 36, height: 36, fontSize: "0.8125rem", fontWeight: 600 }}>{getInitials(row.name)}</Avatar>

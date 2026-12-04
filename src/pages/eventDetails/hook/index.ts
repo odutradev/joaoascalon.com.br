@@ -3,18 +3,22 @@ import { useNavigate } from "react-router-dom";
 
 import { participantStatusLabels, participantStatusOptions } from "@assets/data/participantStatus";
 import { deleteEvent, getEventById, updateEvent } from "@actions/events";
+import { createTransaction } from "@actions/transactions";
+import { eventStatusOptions } from "@assets/data/eventStatus";
+import { getEventStatus, splitAmount } from "@utils/functions/eventStatus";
 import { buildCsv, downloadFile, slugify } from "@utils/functions/download";
 import { getEventSummary } from "@utils/functions/eventSummary";
-import { formatDate } from "@utils/functions/format";
+import { formatDate, todayInputValue } from "@utils/functions/format";
 import { formatCpf } from "@utils/functions/cpf";
 import { getAllMembers } from "@actions/members";
 import useEventDetailsStore from "./store";
 import runAction from "@hooks/useAction";
+import useCategories from "@hooks/useCategories";
 import useAuthStore from "@stores/auth";
 
 import type { ExportMode, ParticipantRow, UseEventDetailsPage } from "./types";
 import type { EventFormData, EventTransactionFormData } from "@utils/validations/event";
-import type { ParticipantStatus, ScoutEvent } from "@utils/types/models/event";
+import type { EventClosure, EventClosureMode, EventStatus, ParticipantStatus, ScoutEvent } from "@utils/types/models/event";
 import type { ToastMessages } from "@hooks/useAction/types";
 
 const csvHeader = ["Nome", "CPF", "Data de nascimento", "Registro escoteiro", "Situação"];
@@ -36,6 +40,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
   const navigate = useNavigate();
   const { canEdit } = useAuthStore();
   const { event, members, isLoading, error, setEvent, setMembers, setLoading, setError } = useEventDetailsStore();
+  const { getCategoryOptions } = useCategories();
 
   const loadEvent = useCallback(
     async (eventId: string) => {
@@ -54,6 +59,8 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
   );
 
   const summary = useMemo(() => (event ? getEventSummary(event.data) : null), [event]);
+  const status = event ? getEventStatus(event.data) : "fundraising";
+  const isClosed = status === "closed";
 
   const participantRows = useMemo<ParticipantRow[]>(() => {
     if (!event) return [];
@@ -192,6 +199,73 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     );
   };
 
+  const handleChangeEventStatus = (nextStatus: EventStatus) => {
+    const label = eventStatusOptions.find((option) => option.value === nextStatus)?.label ?? "";
+    saveEvent((current) => ({ ...current, status: nextStatus }), {
+      pending: "Salvando...",
+      success: `Evento em ${label.toLowerCase()}`,
+      error: "Erro ao alterar a situação"
+    });
+  };
+
+  const handleCloseEvent = async (mode: EventClosureMode) => {
+    if (!event || !summary) return;
+    const amount = Math.max(Math.round(summary.balance * 100) / 100, 0);
+    const closureMode: EventClosureMode = amount > 0 ? mode : "none";
+    const now = new Date().toISOString();
+    const closure: EventClosure = {
+      mode: closureMode,
+      amount,
+      closedAt: now,
+      ...(closureMode === "distribute" && {
+        recipientsCount: summary.paidCount,
+        amountPerRecipient: splitAmount(amount, summary.paidCount)
+      })
+    };
+    const closingTransaction =
+      closureMode === "none"
+        ? []
+        : [
+            {
+              id: createId(),
+              type: "exit" as const,
+              title: closureMode === "cash" ? "Saldo enviado ao caixa" : "Saldo distribuído aos participantes",
+              amount,
+              date: todayInputValue()
+            }
+          ];
+    const next: ScoutEvent = {
+      ...event.data,
+      status: "closed",
+      closure,
+      transactions: [...event.data.transactions, ...closingTransaction]
+    };
+    const cashCategories = getCategoryOptions("cash", "entry");
+    const cashCategory = cashCategories.find((category) => category.key === "eventos")?.key ?? cashCategories[0]?.key ?? "";
+
+    await runAction({
+      action: async () => {
+        if (closureMode === "cash") {
+          const cashResult = await createTransaction({
+            type: "entry",
+            title: `Saldo do evento ${event.data.title}`,
+            amount,
+            category: cashCategory,
+            completed: true,
+            createdAt: now,
+            confirmationDate: now
+          });
+          if ("error" in cashResult) return cashResult;
+        }
+        return await updateEvent(event.id, next);
+      },
+      toastMessages: { pending: "Encerrando evento...", success: "Evento encerrado", error: "Erro ao encerrar evento" }
+    }).then(
+      () => setEvent({ ...event, data: next }),
+      () => undefined
+    );
+  };
+
   const handleExport = (mode: ExportMode) => {
     if (!event) return;
     const titleRows = [[event.data.title, formatDate(event.data.date)], []];
@@ -213,7 +287,10 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     members,
     isLoading,
     error,
-    canEdit: canEdit(),
+    canEdit: canEdit() && !isClosed,
+    canManage: canEdit(),
+    status,
+    isClosed,
     summary,
     participantRows,
     availableMembers,
@@ -226,6 +303,8 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     handleChangeStatus,
     handleSaveTransaction,
     handleRemoveTransaction,
+    handleChangeEventStatus,
+    handleCloseEvent,
     handleExport
   };
 };

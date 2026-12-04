@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Tab, Tabs } from "@mui/material";
+import { IconButton, Tab, Tabs, Tooltip } from "@mui/material";
 import { EditOutlined } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
 
@@ -11,6 +11,8 @@ import { formatCurrency, formatDate } from "@utils/functions/format";
 import ParticipantsSection from "./sections/participants";
 import CashboxSection from "./sections/cashbox";
 import SummarySection from "./sections/summary";
+import EventStatusMenu from "./subcomponents/eventStatusMenu";
+import CloseEventDialog from "./subcomponents/closeEventDialog";
 import EventDetailsSkeleton from "./skeleton";
 import useEventDetailsStore from "./hook/store";
 import useEventDetailsPage from "./hook";
@@ -22,12 +24,13 @@ type DetailsTab = "participants" | "cashbox";
 
 const EventDetailsPage = () => {
   const { eventId } = useParams<{ eventId: string }>();
-  const { event, summary, isLoading, error, canEdit, loadEvent, handleUpdateInfo, handleDeleteEvent } = useEventDetailsPage();
+  const { event, summary, isLoading, error, canEdit, canManage, loadEvent, handleUpdateInfo, handleDeleteEvent } = useEventDetailsPage();
   const reset = useEventDetailsStore((store) => store.reset);
 
   const [tab, setTab] = useState<DetailsTab>("participants");
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isCloseOpen, setIsCloseOpen] = useState(false);
 
   useEffect(() => {
     if (eventId) loadEvent(eventId);
@@ -58,11 +61,16 @@ const EventDetailsPage = () => {
         backTo="/events"
         backLabel="Voltar para eventos"
         actions={
-          canEdit && (
-            <Button variant="outlined" color="inherit" startIcon={<EditOutlined />} onClick={() => setIsEditOpen(true)}>
-              Editar
-            </Button>
-          )
+          <>
+            <EventStatusMenu onCloseEvent={() => setIsCloseOpen(true)} />
+            {canEdit && (
+              <Tooltip title="Editar evento">
+                <IconButton onClick={() => setIsEditOpen(true)} aria-label="Editar evento">
+                  <EditOutlined />
+                </IconButton>
+              </Tooltip>
+            )}
+          </>
         }
       />
 
@@ -90,6 +98,8 @@ const EventDetailsPage = () => {
           onDelete={handleAskDelete}
         />
       )}
+
+      {canManage && <CloseEventDialog open={isCloseOpen} onClose={() => setIsCloseOpen(false)} />}
 
       <ConfirmDialog
         open={isDeleteOpen}

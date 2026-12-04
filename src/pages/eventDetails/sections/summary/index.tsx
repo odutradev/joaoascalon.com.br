@@ -1,8 +1,8 @@
-import { LinearProgress, Typography } from "@mui/material";
+import { Alert, LinearProgress, Typography } from "@mui/material";
 
 import StatsGrid from "@components/statsGrid";
 import StatCard from "@components/statCard";
-import { formatCurrency } from "@utils/functions/format";
+import { formatCurrency, formatDate } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import { GoalCard, GoalRow } from "./styles";
 
@@ -15,10 +15,21 @@ const SummarySection = () => {
   const progress = Math.round(summary.goalProgress);
   const isGoalReached = goal > 0 && summary.raised >= goal;
   const missing = Math.max(goal - summary.raised, 0);
+  const { closure } = event.data;
+  const closureText = closure && {
+    cash: `${formatCurrency(closure.amount)} enviado ao caixa`,
+    distribute: `${formatCurrency(closure.amount)} distribuído entre ${closure.recipientsCount ?? 0} participantes (${formatCurrency(closure.amountPerRecipient ?? 0)} cada)`,
+    none: "sem saldo restante"
+  }[closure.mode];
   const goalText = goal === 0 ? "Sem meta definida" : isGoalReached ? "Meta atingida" : `Faltam ${formatCurrency(missing)}`;
 
   return (
     <section aria-label="Resumo do evento">
+      {closure && (
+        <Alert severity="success" variant="outlined" sx={{ mb: 2 }}>
+          Encerrado em {formatDate(closure.closedAt)} · {closureText}
+        </Alert>
+      )}
       <GoalCard>
         <Typography variant="body2" color="text.secondary">
           Arrecadado
