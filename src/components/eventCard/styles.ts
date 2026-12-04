@@ -17,6 +17,21 @@ export const Body = styled("div")`
   padding: ${({ theme }) => theme.spacing(2)};
 `;
 
+export const Heading = styled("div")`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing(1)};
+
+  & > p {
+    min-width: 0;
+  }
+
+  & > .MuiChip-root {
+    flex-shrink: 0;
+  }
+`;
+
 export const ProgressLabels = styled("div")`
   display: flex;
   align-items: baseline;

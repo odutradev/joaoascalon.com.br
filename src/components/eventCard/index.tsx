@@ -2,7 +2,9 @@ import { CardActionArea, LinearProgress, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
 import { formatCurrency, formatDate } from "@utils/functions/format";
-import { Body, Card, Counts, ProgressLabels } from "./styles";
+import { getEventStatus } from "@utils/functions/eventStatus";
+import EventStatusChip from "@components/eventStatusChip";
+import { Body, Card, Counts, Heading, ProgressLabels } from "./styles";
 
 import type { EventCardProps } from "./types";
 
@@ -17,9 +19,12 @@ const EventCard = ({ record, summary }: EventCardProps) => {
       <CardActionArea onClick={() => navigate(`/events/${record.id}`)} sx={{ height: "100%" }}>
         <Body>
           <div>
-            <Typography fontWeight={600} noWrap>
-              {title}
-            </Typography>
+            <Heading>
+              <Typography fontWeight={600} noWrap>
+                {title}
+              </Typography>
+              <EventStatusChip status={getEventStatus(record.data)} />
+            </Heading>
             <Typography variant="body2" color="text.secondary">
               {formatDate(date)} · {formatCurrency(pricePerPerson)} por pessoa
             </Typography>
