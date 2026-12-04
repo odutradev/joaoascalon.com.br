@@ -45,5 +45,6 @@ export interface UseEventDetailsPage {
   handleRemoveTransaction: (transactionId: string) => Promise<void>;
   handleChangeEventStatus: (status: EventStatus) => void;
   handleCloseEvent: (mode: EventClosureMode) => Promise<void>;
+  handleReopenEvent: () => Promise<void>;
   handleExport: (mode: ExportMode) => void;
 }

@@ -14,6 +14,8 @@ export interface EventClosure {
   closedAt: string;
   recipientsCount?: number;
   amountPerRecipient?: number;
+  eventTransactionId?: string;
+  cashTransactionId?: string;
 }
 
 export interface EventParticipant {

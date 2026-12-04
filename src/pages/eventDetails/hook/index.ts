@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { participantStatusLabels, participantStatusOptions } from "@assets/data/participantStatus";
 import { deleteEvent, getEventById, updateEvent } from "@actions/events";
-import { createTransaction } from "@actions/transactions";
+import { createTransaction, deleteTransactionById } from "@actions/transactions";
 import { eventStatusOptions } from "@assets/data/eventStatus";
 import { getEventStatus, splitAmount } from "@utils/functions/eventStatus";
 import { buildCsv, downloadFile, slugify } from "@utils/functions/download";
@@ -213,36 +213,37 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     const amount = Math.max(Math.round(summary.balance * 100) / 100, 0);
     const closureMode: EventClosureMode = amount > 0 ? mode : "none";
     const now = new Date().toISOString();
-    const closure: EventClosure = {
-      mode: closureMode,
-      amount,
-      closedAt: now,
-      ...(closureMode === "distribute" && {
-        recipientsCount: summary.paidCount,
-        amountPerRecipient: splitAmount(amount, summary.paidCount)
-      })
-    };
-    const closingTransaction =
-      closureMode === "none"
-        ? []
-        : [
+    const eventTransactionId = closureMode === "none" ? undefined : createId();
+    const cashCategories = getCategoryOptions("cash", "entry");
+    const cashCategory = cashCategories.find((category) => category.key === "eventos")?.key ?? cashCategories[0]?.key ?? "";
+
+    const buildNext = (cashTransactionId?: string): ScoutEvent => {
+      const closure: EventClosure = {
+        mode: closureMode,
+        amount,
+        closedAt: now,
+        ...(closureMode === "distribute" && {
+          recipientsCount: summary.paidCount,
+          amountPerRecipient: splitAmount(amount, summary.paidCount)
+        }),
+        ...(eventTransactionId && { eventTransactionId }),
+        ...(cashTransactionId && { cashTransactionId })
+      };
+      const closingTransactions = eventTransactionId
+        ? [
             {
-              id: createId(),
+              id: eventTransactionId,
               type: "exit" as const,
               title: closureMode === "cash" ? "Saldo enviado ao caixa" : "Saldo distribuído aos participantes",
               amount,
               date: todayInputValue()
             }
-          ];
-    const next: ScoutEvent = {
-      ...event.data,
-      status: "closed",
-      closure,
-      transactions: [...event.data.transactions, ...closingTransaction]
+          ]
+        : [];
+      return { ...event.data, status: "closed", closure, transactions: [...event.data.transactions, ...closingTransactions] };
     };
-    const cashCategories = getCategoryOptions("cash", "entry");
-    const cashCategory = cashCategories.find((category) => category.key === "eventos")?.key ?? cashCategories[0]?.key ?? "";
 
+    let next = buildNext();
     await runAction({
       action: async () => {
         if (closureMode === "cash") {
@@ -256,10 +257,31 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
             confirmationDate: now
           });
           if ("error" in cashResult) return cashResult;
+          next = buildNext(cashResult.id);
         }
         return await updateEvent(event.id, next);
       },
       toastMessages: { pending: "Encerrando evento...", success: "Evento encerrado", error: "Erro ao encerrar evento" }
+    }).then(
+      () => setEvent({ ...event, data: next }),
+      () => undefined
+    );
+  };
+
+  const handleReopenEvent = async () => {
+    if (!event) return;
+    const { closure, ...rest } = event.data;
+    const next: ScoutEvent = {
+      ...rest,
+      status: "closing",
+      transactions: rest.transactions.filter((transaction) => transaction.id !== closure?.eventTransactionId)
+    };
+    await runAction({
+      action: async () => {
+        if (closure?.cashTransactionId) await deleteTransactionById("entry", closure.cashTransactionId);
+        return await updateEvent(event.id, next);
+      },
+      toastMessages: { pending: "Reabrindo evento...", success: "Evento reaberto", error: "Erro ao reabrir evento" }
     }).then(
       () => setEvent({ ...event, data: next }),
       () => undefined
@@ -305,6 +327,7 @@ const useEventDetailsPage = (): UseEventDetailsPage => {
     handleRemoveTransaction,
     handleChangeEventStatus,
     handleCloseEvent,
+    handleReopenEvent,
     handleExport
   };
 };
