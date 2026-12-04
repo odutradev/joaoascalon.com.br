@@ -33,3 +33,5 @@ export const setTransactionCompleted = (record: TransactionRecord, completed: bo
   });
 
 export const deleteTransaction = (record: TransactionRecord) => deleteDocument(record.collectionName, record.id);
+
+export const deleteTransactionById = (type: TransactionType, id: string) => deleteDocument(transactionCollections[type], id);
