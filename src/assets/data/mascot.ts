@@ -13,6 +13,15 @@ export const mascotColors: MascotColor[] = [
   { name: "Contorno", hex: "#2A1F1A", usage: "Linhas e detalhes" }
 ];
 
+// Cores de marca usadas fora do desenho (fundo da página inicial, destaques)
+export const mascotBrand = {
+  purple: "#6A2785",
+  purpleLight: "#A56CC1",
+  navy: "#2B3A70",
+  sky: "#7598DA",
+  cream: "#FBF5EA"
+};
+
 // Largura em px de cada tamanho do componente; a altura segue a proporção da variante
 export const mascotSizes: Record<MascotSize, number> = {
   xs: 24,

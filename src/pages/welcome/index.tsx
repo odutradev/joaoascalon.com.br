@@ -1,21 +1,21 @@
-import { Button, Typography } from "@mui/material";
-import { AccountBalanceWalletOutlined } from "@mui/icons-material";
+import { ArrowForward } from "@mui/icons-material";
 
 import useWelcomePage from "./hook";
-import { Container, HeroMascot } from "./styles";
+import { CashButton, Container, HeroMascot, Overline, Stage, Title } from "./styles";
 
 const WelcomePage = () => {
   const { title, handleGoToCash } = useWelcomePage();
 
   return (
     <Container>
-      <HeroMascot animation="wave" decorative />
-      <Typography variant="h4" component="h1">
-        {title}
-      </Typography>
-      <Button variant="contained" size="large" startIcon={<AccountBalanceWalletOutlined />} onClick={handleGoToCash}>
+      <Stage>
+        <HeroMascot animation="wave" decorative />
+      </Stage>
+      <Overline>Mascote do clã</Overline>
+      <Title>{title}</Title>
+      <CashButton variant="contained" size="large" endIcon={<ArrowForward />} onClick={handleGoToCash}>
         Ir para o caixa
-      </Button>
+      </CashButton>
     </Container>
   );
 };
