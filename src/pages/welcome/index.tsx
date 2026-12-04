@@ -1,20 +1,19 @@
+import { Button } from "@mui/material";
 import { ArrowForward } from "@mui/icons-material";
 
 import useWelcomePage from "./hook";
-import { CashButton, Container, HeroMascot, Stage, Title } from "./styles";
+import { Container, HeroMascot, Title } from "./styles";
 
 const WelcomePage = () => {
   const { title, handleGoToCash } = useWelcomePage();
 
   return (
     <Container>
-      <Stage>
-        <HeroMascot animation="wave" decorative />
-      </Stage>
+      <HeroMascot animation="wave" decorative />
       <Title>{title}</Title>
-      <CashButton variant="contained" size="large" endIcon={<ArrowForward />} onClick={handleGoToCash}>
+      <Button variant="contained" size="large" endIcon={<ArrowForward />} onClick={handleGoToCash}>
         Ir para o caixa
-      </CashButton>
+      </Button>
     </Container>
   );
 };
