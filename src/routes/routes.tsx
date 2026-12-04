@@ -2,6 +2,7 @@ import { lazy } from "react";
 
 import type { AppRoute } from "./types";
 
+const CategoriesPage = lazy(() => import("@pages/categories"));
 const CashManagementPage = lazy(() => import("@pages/cashManagement"));
 const DataManagementPage = lazy(() => import("@pages/dataManagement"));
 const EventDetailsPage = lazy(() => import("@pages/eventDetails"));
@@ -26,5 +27,6 @@ export const privateRoutes: AppRoute[] = [
   { path: "/events/:eventId", element: <EventDetailsPage /> },
   { path: "/members", element: <MembersPage /> },
   { path: "/mascote", element: <MascotPage /> },
+  { path: "/categories", element: <CategoriesPage />, requiredRole: "admin" },
   { path: "/data-management", element: <DataManagementPage />, requiredRole: "admin" }
 ];
