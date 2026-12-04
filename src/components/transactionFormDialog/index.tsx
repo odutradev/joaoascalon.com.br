@@ -6,7 +6,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControlLabel,
   InputAdornment,
   Switch,
   TextField,
@@ -20,10 +19,10 @@ import { fromDateInputValue, isSameMonth, toDateInputValue, todayInputValue } fr
 import { getFieldErrors } from "@utils/functions/validation";
 import { transactionSchema } from "@utils/validations/transaction";
 import ConfirmDialog from "@components/confirmDialog";
-import CategoryPicker from "@components/categoryPicker";
+import CategorySelect from "@components/categorySelect";
 import useCategories from "@hooks/useCategories";
 import runAction from "@hooks/useAction";
-import { AmountField, Fields, Row } from "./styles";
+import { AmountField, DetailsToggle, Fields, Row, StatusField } from "./styles";
 
 import type { TransactionFormDialogProps, TransactionFormState } from "./types";
 import type { Transaction, TransactionType } from "@utils/types/models/transaction";
@@ -181,14 +180,13 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
               fullWidth
             />
 
-            <CategoryPicker
-              options={getCategoryOptions("cash", form.type)}
-              value={form.category}
-              onChange={(key) => updateField("category", key)}
-              error={errors.category}
-            />
-
             <Row>
+              <CategorySelect
+                options={getCategoryOptions("cash", form.type)}
+                value={form.category}
+                onChange={(key) => updateField("category", key)}
+                error={errors.category}
+              />
               <TextField
                 label="Data"
                 type="date"
@@ -199,23 +197,21 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
                 slotProps={{ inputLabel: { shrink: true } }}
                 fullWidth
               />
-              <FormControlLabel
-                control={<Switch checked={form.completed} onChange={(event) => updateField("completed", event.target.checked)} />}
-                label={completedLabel}
-                sx={{ flexShrink: 0, mr: 0 }}
-              />
             </Row>
 
-            <Button
-              size="small"
-              color="inherit"
+            <StatusField
+              control={<Switch checked={form.completed} onChange={(event) => updateField("completed", event.target.checked)} />}
+              label={completedLabel}
+              labelPlacement="start"
+            />
+
+            <DetailsToggle
               onClick={() => setShowDetails((previous) => !previous)}
-              endIcon={<ExpandMore sx={{ transform: showDetails ? "rotate(180deg)" : "none", transition: "transform .2s" }} />}
-              sx={{ alignSelf: "flex-start", color: "text.secondary", ml: -1 }}
+              endIcon={<ExpandMore />}
               aria-expanded={showDetails}
             >
               Mais detalhes
-            </Button>
+            </DetailsToggle>
             <Collapse in={showDetails} unmountOnExit>
               <Fields>
                 <TextField

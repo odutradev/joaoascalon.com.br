@@ -1,5 +1,5 @@
 import { styled } from "@mui/material/styles";
-import { TextField } from "@mui/material";
+import { Button, FormControlLabel, TextField } from "@mui/material";
 
 export const Fields = styled("div")`
   display: flex;
@@ -17,17 +17,40 @@ export const AmountField = styled(TextField)`
 `;
 
 export const Row = styled("div")`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing(1)};
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: ${({ theme }) => theme.spacing(2)};
 
   ${({ theme }) => theme.breakpoints.up("sm")} {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: ${({ theme }) => theme.spacing(2)};
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+`;
 
-    & .MuiFormControlLabel-root {
-      min-height: 56px;
-    }
+export const StatusField = styled(FormControlLabel)`
+  && {
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+    padding: ${({ theme }) => theme.spacing(1, 1, 1, 2)};
+    border: 1px solid ${({ theme }) => theme.palette.divider};
+    border-radius: ${({ theme }) => theme.shape.borderRadius}px;
+  }
+`;
+
+export const DetailsToggle = styled(Button)`
+  && {
+    width: 100%;
+    justify-content: space-between;
+    padding: ${({ theme }) => theme.spacing(1.5, 2)};
+    color: ${({ theme }) => theme.palette.text.secondary};
+    background-color: ${({ theme }) => theme.palette.action.hover};
+  }
+
+  & .MuiButton-endIcon {
+    transition: transform ${({ theme }) => theme.transitions.duration.short}ms;
+  }
+
+  &[aria-expanded="true"] .MuiButton-endIcon {
+    transform: rotate(180deg);
   }
 `;

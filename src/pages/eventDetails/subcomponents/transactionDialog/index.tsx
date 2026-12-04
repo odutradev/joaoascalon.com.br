@@ -6,9 +6,8 @@ import { getFieldErrors } from "@utils/functions/validation";
 import { todayInputValue } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import FieldsGrid from "@components/fieldsGrid";
-import CategoryPicker from "@components/categoryPicker";
+import CategorySelect from "@components/categorySelect";
 import useCategories from "@hooks/useCategories";
-import { FullRow } from "./styles";
 
 import type { ChangeEvent } from "react";
 import type { TransactionDialogProps, TransactionFormState } from "./types";
@@ -70,11 +69,6 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
             fullWidth
             autoFocus
           />
-          {type && (
-            <FullRow>
-              <CategoryPicker options={getCategoryOptions("event", type)} value={form.category} onChange={handleCategoryChange} error={errors.category} />
-            </FullRow>
-          )}
           <TextField
             label="Valor"
             type="number"
@@ -86,8 +80,12 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
               input: { startAdornment: <InputAdornment position="start">R$</InputAdornment> },
               htmlInput: { min: 0, step: "0.01" }
             }}
+            sx={{ gridColumn: "1 / -1" }}
             fullWidth
           />
+          {type && (
+            <CategorySelect options={getCategoryOptions("event", type)} value={form.category} onChange={handleCategoryChange} error={errors.category} />
+          )}
           <TextField
             label="Data"
             type="date"
