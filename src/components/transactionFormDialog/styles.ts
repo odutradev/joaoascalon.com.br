@@ -1,5 +1,7 @@
 import { styled } from "@mui/material/styles";
-import { Button, FormControlLabel, TextField } from "@mui/material";
+import { Button, FormControlLabel } from "@mui/material";
+
+import MoneyField from "@components/moneyField";
 
 export const Fields = styled("div")`
   display: flex;
@@ -8,7 +10,7 @@ export const Fields = styled("div")`
   padding-top: ${({ theme }) => theme.spacing(1)};
 `;
 
-export const AmountField = styled(TextField)`
+export const AmountField = styled(MoneyField)`
   & input {
     font-size: 1.75rem;
     font-weight: 700;

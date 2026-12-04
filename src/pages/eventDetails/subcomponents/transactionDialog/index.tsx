@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, TextField } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 
 import { eventTransactionSchema } from "@utils/validations/event";
 import { getFieldErrors } from "@utils/functions/validation";
 import { todayInputValue } from "@utils/functions/format";
 import useEventDetailsPage from "@pages/eventDetails/hook";
 import FieldsGrid from "@components/fieldsGrid";
+import MoneyField from "@components/moneyField";
+import { parseMoneyInput } from "@utils/functions/money";
 import CategorySelect from "@components/categorySelect";
 import useCategories from "@hooks/useCategories";
 
@@ -29,6 +31,11 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
     setForm({ title: "", amount: "", category: getCategoryOptions("event", type)[0]?.key ?? "", date: todayInputValue() });
   }, [type, getCategoryOptions]);
 
+  const handleAmountChange = (amount: string) => {
+    setForm((previous) => ({ ...previous, amount }));
+    setErrors((previous) => ({ ...previous, amount: undefined }));
+  };
+
   const handleCategoryChange = (category: string) => {
     setForm((previous) => ({ ...previous, category }));
     setErrors((previous) => ({ ...previous, category: undefined }));
@@ -40,7 +47,7 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
   };
 
   const handleSubmit = async () => {
-    const result = eventTransactionSchema.safeParse({ ...form, type });
+    const result = eventTransactionSchema.safeParse({ ...form, amount: parseMoneyInput(form.amount), type });
     if (!result.success) {
       setErrors(getFieldErrors<TransactionFormState>(result.error));
       return;
@@ -69,17 +76,12 @@ const TransactionDialog = ({ type, onClose }: TransactionDialogProps) => {
             fullWidth
             autoFocus
           />
-          <TextField
+          <MoneyField
             label="Valor"
-            type="number"
             value={form.amount}
-            onChange={handleChange("amount")}
+            onChange={handleAmountChange}
             error={!!errors.amount}
             helperText={errors.amount}
-            slotProps={{
-              input: { startAdornment: <InputAdornment position="start">R$</InputAdornment> },
-              htmlInput: { min: 0, step: "0.01" }
-            }}
             sx={{ gridColumn: "1 / -1" }}
             fullWidth
           />

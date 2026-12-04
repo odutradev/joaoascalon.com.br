@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, TextField } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 
 import { eventSchema } from "@utils/validations/event";
 import { getFieldErrors } from "@utils/functions/validation";
 import { todayInputValue } from "@utils/functions/format";
 import FieldsGrid from "@components/fieldsGrid";
+import MoneyField from "@components/moneyField";
+import { formatMoneyInput, parseMoneyInput } from "@utils/functions/money";
 
 import type { EventFormDialogProps, EventFormState } from "./types";
 import type { FieldErrors } from "@utils/functions/validation";
@@ -34,8 +36,8 @@ const EventFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: E
             title: initialValues.title,
             description: initialValues.description ?? "",
             date: initialValues.date,
-            pricePerPerson: String(initialValues.pricePerPerson),
-            goal: String(initialValues.goal)
+            pricePerPerson: formatMoneyInput(initialValues.pricePerPerson),
+            goal: formatMoneyInput(initialValues.goal)
           }
         : emptyForm()
     );
@@ -46,8 +48,17 @@ const EventFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: E
     setErrors((previous) => ({ ...previous, [field]: undefined }));
   };
 
+  const handleMoneyChange = (field: "pricePerPerson" | "goal") => (value: string) => {
+    setForm((previous) => ({ ...previous, [field]: value }));
+    setErrors((previous) => ({ ...previous, [field]: undefined }));
+  };
+
   const handleSubmit = async () => {
-    const result = eventSchema.safeParse(form);
+    const result = eventSchema.safeParse({
+      ...form,
+      pricePerPerson: parseMoneyInput(form.pricePerPerson),
+      goal: parseMoneyInput(form.goal)
+    });
     if (!result.success) {
       setErrors(getFieldErrors<EventFormState>(result.error));
       return;
@@ -84,30 +95,20 @@ const EventFormDialog = ({ open, initialValues, onClose, onSubmit, onDelete }: E
             slotProps={{ inputLabel: { shrink: true } }}
             fullWidth
           />
-          <TextField
+          <MoneyField
             label="Valor por pessoa"
-            type="number"
             value={form.pricePerPerson}
-            onChange={handleChange("pricePerPerson")}
+            onChange={handleMoneyChange("pricePerPerson")}
             error={!!errors.pricePerPerson}
             helperText={errors.pricePerPerson}
-            slotProps={{
-              input: { startAdornment: <InputAdornment position="start">R$</InputAdornment> },
-              htmlInput: { min: 0, step: "0.01" }
-            }}
             fullWidth
           />
-          <TextField
+          <MoneyField
             label="Meta de arrecadação"
-            type="number"
             value={form.goal}
-            onChange={handleChange("goal")}
+            onChange={handleMoneyChange("goal")}
             error={!!errors.goal}
             helperText={errors.goal}
-            slotProps={{
-              input: { startAdornment: <InputAdornment position="start">R$</InputAdornment> },
-              htmlInput: { min: 0, step: "0.01" }
-            }}
             fullWidth
           />
           <TextField

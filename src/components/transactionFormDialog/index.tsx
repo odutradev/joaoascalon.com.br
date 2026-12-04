@@ -6,7 +6,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  InputAdornment,
   Switch,
   TextField,
   ToggleButton,
@@ -19,6 +18,7 @@ import { fromDateInputValue, isSameMonth, toDateInputValue, todayInputValue } fr
 import { getFieldErrors } from "@utils/functions/validation";
 import { transactionSchema } from "@utils/validations/transaction";
 import ConfirmDialog from "@components/confirmDialog";
+import { formatMoneyInput, parseMoneyInput } from "@utils/functions/money";
 import CategorySelect from "@components/categorySelect";
 import useCategories from "@hooks/useCategories";
 import runAction from "@hooks/useAction";
@@ -65,7 +65,7 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
       setForm({
         type: data.type,
         title: data.title,
-        amount: String(data.amount),
+        amount: formatMoneyInput(data.amount),
         category: data.category,
         date: toDateInputValue(data.createdAt),
         completed: data.completed,
@@ -90,7 +90,7 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
   };
 
   const handleSubmit = async () => {
-    const result = transactionSchema.safeParse({ ...form, amount: form.amount.replace(",", ".") });
+    const result = transactionSchema.safeParse({ ...form, amount: parseMoneyInput(form.amount) });
     if (!result.success) {
       setErrors(getFieldErrors<TransactionFormState>(result.error));
       return;
@@ -158,16 +158,11 @@ const TransactionFormDialog = ({ open, transaction, defaultType = "entry", defau
             <AmountField
               label="Valor"
               value={form.amount}
-              onChange={(event) => updateField("amount", event.target.value.replace(/[^\d.,]/g, ""))}
+              onChange={(amount) => updateField("amount", amount)}
               error={!!errors.amount}
               helperText={errors.amount}
-              placeholder="0,00"
               autoFocus={!isEditMode}
               fullWidth
-              slotProps={{
-                input: { startAdornment: <InputAdornment position="start">R$</InputAdornment> },
-                htmlInput: { inputMode: "decimal" }
-              }}
             />
 
             <TextField
