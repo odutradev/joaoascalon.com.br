@@ -3,6 +3,18 @@
   "private": true,
   "version": "1.3.3",
   "type": "module",
+  "description": "Tesouraria do clã: caixa, eventos e participantes em um só lugar.",
+  "license": "MIT",
+  "author": "João Dutra (https://github.com/odutradev)",
+  "homepage": "https://joaoascalon.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/odutradev/joaoascalon.com.br.git"
+  },
+  "bugs": "https://github.com/odutradev/joaoascalon.com.br/issues",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
