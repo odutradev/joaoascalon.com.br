@@ -82,12 +82,12 @@ A entrada é feita com um PIN de 5 dígitos. O PIN digitado define o perfil:
 | Validação | [Zod](https://zod.dev) |
 | Requisições | [Axios](https://axios-http.com) |
 | PWA | [vite-plugin-pwa](https://vite-pwa-org.netlify.app) e Workbox |
-| Dados | KV do PocketRun |
+| Dados | KV do [PocketRun](https://github.com/odutradev/pocketrun) |
 | Servidor | nginx em Docker |
 
 ## Como rodar
 
-Você precisa do [Node.js](https://nodejs.org) 22 ou mais novo e de um aplicativo KV no PocketRun, com o token dele.
+Você precisa do [Node.js](https://nodejs.org) 22 ou mais novo e de um aplicativo KV no [PocketRun](https://github.com/odutradev/pocketrun), com o token dele.
 
 1. Clone o repositório e instale as dependências:
 
@@ -158,7 +158,7 @@ O urso João Ascalon está em [src/assets/images/mascot](src/assets/images/masco
 
 ## Dados e API
 
-O projeto não tem backend próprio. Os dados ficam no KV do PocketRun, nestas coleções:
+O projeto não tem backend próprio. Os dados ficam no KV do [PocketRun](https://github.com/odutradev/pocketrun), um backend que você hospeda no seu próprio servidor, também feito por [João Dutra](https://github.com/odutradev). O app usa estas coleções:
 
 | Coleção | Conteúdo |
 | :--- | :--- |
