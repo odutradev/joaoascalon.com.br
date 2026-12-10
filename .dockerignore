@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.github
+.gitignore
+.claude
+*.local
+npm-debug.log*
+joaoascalon-merged.txt
+*.md
+LICENSE
