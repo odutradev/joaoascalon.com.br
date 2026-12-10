@@ -1,0 +1,51 @@
+name: Relatar um erro
+description: Algo não funciona como deveria.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Não inclua nomes, CPF, PINs, tokens nem valores reais do caixa.
+  - type: textarea
+    id: description
+    attributes:
+      label: O que aconteceu?
+      description: Conte o que você viu e o que esperava ver.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Abra a página Caixa
+        2. Toque em Nova movimentação
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do app
+      description: Aparece no rodapé da página inicial.
+      placeholder: v1.3.3
+  - type: dropdown
+    id: device
+    attributes:
+      label: Onde aconteceu?
+      options:
+        - Celular, no navegador
+        - Celular, com o app instalado
+        - Computador, no navegador
+        - Computador, com o app instalado
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Sistema e navegador
+      placeholder: Android 15, Chrome
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Capturas de tela
+      description: Cubra os dados pessoais antes de enviar.
