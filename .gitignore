@@ -27,4 +27,3 @@ dist-ssr
 /src/actions/.base
 
 cypress/fixtures/private.json
-joaoascalon-merged.txt

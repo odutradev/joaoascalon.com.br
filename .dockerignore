@@ -6,6 +6,5 @@ dist
 .claude
 *.local
 npm-debug.log*
-joaoascalon-merged.txt
 *.md
 LICENSE
